@@ -60,6 +60,9 @@ export async function discoverFixtures(client: McpTestClient): Promise<Fixtures>
   }));
 
   // 2. Try to pick the first SEN from the first app's licenses (used by text-search tests).
+  // Falls back to an unfiltered query — apps_list order is not stable, so the
+  // first app may legitimately have zero licenses while another app has them.
+  // firstSen is only ever used as a free-text search value, so any app's SEN works.
   let firstSen: string | null = null;
   try {
     const lic = await client.callTool<LicensesListResponse>("licenses_list", {
@@ -67,6 +70,10 @@ export async function discoverFixtures(client: McpTestClient): Promise<Fixtures>
       limit: 1,
     });
     firstSen = lic.licenses?.[0]?.appEntitlementNumber ?? null;
+    if (!firstSen) {
+      const anyLic = await client.callTool<LicensesListResponse>("licenses_list", { limit: 1 });
+      firstSen = anyLic.licenses?.[0]?.appEntitlementNumber ?? null;
+    }
   } catch {
     // Some product IDs may not have licenses; ignore — tests that need a SEN
     // can check `fx.firstSen != null` and skip.

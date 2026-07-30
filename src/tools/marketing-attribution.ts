@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY, WRITE_SAFE, EXPORT_TIMEOUT_MS } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, seg, REPORTING_BASE, READ_ONLY, WRITE_SAFE, EXPORT_TIMEOUT_MS } from "./_shared.js";
 
 /**
  * Filters for the marketing-attribution export START. HAL template
@@ -17,8 +17,8 @@ const MARKETING_EXPORT_FILTERS = {
     .describe("App key (e.g. `com.example.your-app`) to scope the export to one app."),
   text: z.string().optional()
     .describe("Free-text search filter applied to the exported attribution rows."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
   accept: z.enum(["csv", "json"]).optional()
     .describe("Format the eventual download produces (`csv`|`json`). The start response itself is always the `{export:{id}}` envelope."),
 };
@@ -89,7 +89,7 @@ export function registerMarketingAttributionTools(server: McpServer): void {
     READ_ONLY,
     async ({ exportId }) =>
       jsonResult(await request({
-        path: `${REPORTING_BASE}/async/export/${exportId}/status`,
+        path: `${REPORTING_BASE}/async/export/${seg(exportId)}/status`,
       }))
   );
 
@@ -100,7 +100,7 @@ export function registerMarketingAttributionTools(server: McpServer): void {
     READ_ONLY,
     async ({ exportId }) =>
       jsonResult(await request({
-        path: `${REPORTING_BASE}/async/export/${exportId}`,
+        path: `${REPORTING_BASE}/async/export/${seg(exportId)}`,
         timeoutMs: EXPORT_TIMEOUT_MS,
       }))
   );

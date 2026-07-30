@@ -67,17 +67,20 @@ export class McpTestClient {
   private rpc<T = unknown>(method: string, params?: unknown): Promise<T> {
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, (msg) => {
-        if (msg.error) reject(new Error(msg.error.message));
-        else resolve(msg.result as T);
-      });
-      this.child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
-      setTimeout(() => {
+      // Cleared on resolution — otherwise every rpc leaves a live 90s timer
+      // that can hold the vitest process open after close().
+      const timer = setTimeout(() => {
         if (this.pending.has(id)) {
           this.pending.delete(id);
           reject(new Error(`MCP rpc timeout: ${method}`));
         }
       }, 90_000);
+      this.pending.set(id, (msg) => {
+        clearTimeout(timer);
+        if (msg.error) reject(new Error(msg.error.message));
+        else resolve(msg.result as T);
+      });
+      this.child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
     });
   }
 

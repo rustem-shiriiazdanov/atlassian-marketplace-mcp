@@ -19,7 +19,7 @@ Keywords that produced ZERO search results, for one source — SEO gap analysis.
 |---|---|---|---|
 | `sourceKey` | enum: `marketplace` | yes | Search source. ONLY `marketplace` is supported for zero-result keywords (unlike the other search-keyword tools, `embedded-marketplace` is rejected with HTTP 400). |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

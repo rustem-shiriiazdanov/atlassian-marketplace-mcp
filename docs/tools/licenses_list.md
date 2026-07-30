@@ -17,9 +17,9 @@ List licenses for the developer space (paginated, offset/limit). Use 'text' to f
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `productId` | `string` | no | Product UUID (or comma-separated list). Use apps_list / apps_known to discover. |
+| `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. Use apps_list / apps_known to discover UUIDs. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD |
 | `hosting` | enum: `cloud` \| `datacenter` \| `server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -39,7 +39,7 @@ List licenses for the developer space (paginated, offset/limit). Use 'text' to f
 | `showLifeTimeFreeLicenses` | `boolean` | no | If true, scope the response to lifetime-free-tier licenses. If false (default), excludes them. |
 | `cloudComplianceBoundaries` | enum: `commercial` \| `fedramp_moderate` \| `isolated_cloud` | no | Cloud compliance boundary. Valid values: 'commercial' (default), 'fedramp_moderate', 'isolated_cloud'. **Cloud-hosted apps only — silently ignored for server/datacenter apps.** Defaults to 'commercial' when omitted on cloud apps. NOTE: This MCP currently accepts a single value; to query multiple boundaries make separate calls (probed 2026-06-01: comma-separated lists are silently mis-parsed by the API — only repeated-param form works server-side). |
 | `appEdition` | enum: `free` \| `standard` \| `advanced` | no | Filter by app edition (case-insensitive in practice but lowercase per Atlassian's error spec). |
-| `lastUpdated` | `string` | no | ISO datetime — licenses updated on/after this instant. |
+| `lastUpdated` | `any` | no | ISO datetime — licenses updated on/after this instant. |
 
 ## Example MCP call
 

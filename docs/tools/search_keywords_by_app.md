@@ -20,7 +20,7 @@ Top search keywords for one app. Returns `{summary:{addonName, addonKey, leading
 | `productId` | `string` | yes | Product UUID (path segment; from apps_list / apps_known). |
 | `aggregation` | enum: `week` \| `month` | no | Time-series bucket cadence for the `elements[]` arrays. Default week. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

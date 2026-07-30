@@ -21,7 +21,7 @@ Aggregated sales grouped by a metric path segment. Maps to /sales/transactions/{
 | `aggregation` | enum: `month` \| `week` | no | Time bucket granularity for the series — month or week. |
 | `productId` | `string` | no | Optional product UUID. Not documented in swagger but accepted by the live API and applied. |
 | `startDate` | `string` | no |  |
-| `endDate` | `string` | no |  |
+| `endDate` | `any` | no |  |
 | `hosting` | enum: `cloud` \| `datacenter` \| `server` | no |  |
 
 ## Example MCP call

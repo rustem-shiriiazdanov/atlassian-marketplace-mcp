@@ -19,7 +19,7 @@ Top search keywords for one source. Returns `{details:[{searchKeyword, percentag
 |---|---|---|---|
 | `sourceKey` | enum: `marketplace` \| `embedded-marketplace` | yes | Search source. Allowable: `marketplace` (public marketplace.atlassian.com search) or `embedded-marketplace` (in-product 'find apps' search). Invalid → HTTP 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

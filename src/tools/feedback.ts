@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, REPORTING_BASE, READ_ONLY } from "./_shared.js";
 
 /**
  * Filter set for `feedback_details`. Per the HAL query template
@@ -35,8 +35,8 @@ const FEEDBACK_DETAILS_FILTERS = {
     .describe("`true` returns only anonymized feedback (empty `fullName`); `false` only attributed. Invalid value → 400."),
   text: z.string().optional()
     .describe("Free-text search across the feedback message and identifiers."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD (filters by feedback date)."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD (filters by feedback date)."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
   offset: z.number().int().min(0).optional(),
   limit: z.number().int().min(1).max(50).optional().describe("Max 50 (server cap). `_links.next` carries the next page."),
 };
@@ -101,8 +101,8 @@ export function registerFeedbackTools(server: McpServer): void {
         .describe("Path segment. Allowable per Atlassian: `reason` or `type`. Anything else → HTTP 400."),
       aggregation: z.enum(["week", "month"]).optional()
         .describe("Time-series bucket cadence. Default week. Invalid → 400."),
-      startDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
-      endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+      startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
+      endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
     },
     READ_ONLY,
     async ({ metric, ...filters }) => {

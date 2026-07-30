@@ -86,7 +86,12 @@ DO NOT submit the response — only output the draft for the user to review and 
       identifier: z.string()
         .describe("Any customer identifier. Accepts: SEN (Server/DC, format `SEN-L########`), Cloud appEntitlementNumber (format `E-XXX-XXX-XXX-XXX`), appEntitlementId (UUID), cloudId, cloudSiteHostname (`<site>.atlassian.net`), contact email, or organization name."),
     },
-    ({ identifier }) => ({
+    ({ identifier: rawIdentifier }) => {
+      // The identifier is interpolated inside double-quoted call templates and
+      // a JQL string below — an unescaped `"` (org names can contain them)
+      // would produce broken instructions the model then executes wrong.
+      const identifier = rawIdentifier.replace(/"/g, '\\"');
+      return {
       messages: [
         {
           role: "user",
@@ -110,7 +115,8 @@ Output:
           },
         },
       ],
-    })
+      };
+    }
   );
 
   server.prompt(
@@ -122,7 +128,12 @@ Output:
       discountPercent: z.string().describe("Discount percentage, e.g. '20'"),
       validForDays: z.string().optional().describe("Promo validity from today in days. Default 30."),
     },
-    ({ customerName, appKey, discountPercent, validForDays }) => ({
+    ({ customerName: rawCustomerName, appKey: rawAppKey, discountPercent, validForDays }) => {
+      // Both values land inside double-quoted call templates below — escape
+      // `"` so a quote in an org name can't break the generated instructions.
+      const customerName = rawCustomerName.replace(/"/g, '\\"');
+      const appKey = rawAppKey.replace(/"/g, '\\"');
+      return {
       messages: [
         {
           role: "user",
@@ -152,6 +163,7 @@ CONFIRM the customer name and discount before calling promotions_create — prom
           },
         },
       ],
-    })
+      };
+    }
   );
 }

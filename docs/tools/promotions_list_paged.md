@@ -17,7 +17,7 @@ List promotions (paginated). STRONGLY prefer this over promotions_list (the non-
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `limit` | `integer` | no | Page size for Server/DC (max 1500) |
+| `limit` | `integer` | no | Page size for Server/DC (max 1500; API defaults to 50 when omitted) |
 | `offset` | `integer` | no | Skip N items for Server/DC pagination |
 | `orderBy` | enum: `START_DATE` \| `EXPIRATION_DATE` \| `CREATION_DATE` | no |  |
 | `activeOnly` | `boolean` | no |  |

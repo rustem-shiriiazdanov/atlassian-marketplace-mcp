@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerPromotionTools } from "./tools/promotions.js";
@@ -56,10 +57,14 @@ function patchToolRegistrationForSpecLinks(server: McpServer): void {
   };
 }
 
+// Single source of truth for the version MCP clients see at `initialize` —
+// a hardcoded string here drifted three releases behind package.json.
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+
 async function main() {
   const server = new McpServer({
     name: "atlassian-marketplace-mcp",
-    version: "0.1.0",
+    version,
   });
 
   patchToolRegistrationForSpecLinks(server);

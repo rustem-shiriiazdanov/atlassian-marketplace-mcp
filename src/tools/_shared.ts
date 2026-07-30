@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { writeFileSync, existsSync } from "node:fs";
+import { writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
@@ -22,7 +22,11 @@ const MAX_RESPONSE_CHARS = TRUNCATION_DISABLED ? Infinity : RAW_MAX_RESPONSE_CHA
  * - async export downloads (the actual large payload)
  * Configurable via env so power users can bump it for huge multi-GB pulls.
  */
-export const EXPORT_TIMEOUT_MS = Number(process.env.EXPORT_TIMEOUT_MS ?? 10 * 60_000);
+const RAW_EXPORT_TIMEOUT_MS = Number(process.env.EXPORT_TIMEOUT_MS ?? 10 * 60_000);
+export const EXPORT_TIMEOUT_MS =
+  Number.isFinite(RAW_EXPORT_TIMEOUT_MS) && RAW_EXPORT_TIMEOUT_MS > 0
+    ? RAW_EXPORT_TIMEOUT_MS
+    : 10 * 60_000;
 
 /**
  * `accept=csv|json` query param shared by the reporting EXPORT endpoints
@@ -38,6 +42,14 @@ export const ACCEPT_CSV_JSON = {
 export function exportAcceptHeader(accept?: string): string {
   return accept === "json" ? "application/json" : "text/csv";
 }
+
+/**
+ * `YYYY-MM-DD`-prefixed string (plain date or ISO datetime). The reporting API
+ * rejects other formats with HTTP 400 — validating client-side fails fast and
+ * surfaces the constraint in the JSON schema shown to LLM callers.
+ */
+export const ISO_DATE = z.string()
+  .regex(/^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/, "Expected ISO date (YYYY-MM-DD, optionally followed by a time)");
 
 /**
  * Wrap any value in the MCP `{content:[{type:"text",text:...}]}` envelope that
@@ -84,17 +96,39 @@ export function jsonResult(data: unknown) {
   const hash = createHash("sha1").update(text).digest("hex").slice(0, 16);
   const looksJson = text.trimStart().startsWith("{") || text.trimStart().startsWith("[");
   const ext = looksJson ? "json" : "txt";
-  const path = join(tmpdir(), `atlassian-mcp-${hash}.${ext}`);
+  const bytes = Buffer.byteLength(text, "utf-8");
+  let path = join(tmpdir(), `atlassian-mcp-${hash}.${ext}`);
   // 0o600: spill files can contain customer PII (licenses, SENs, emails,
   // transactions). Restrict to the owner so other local users on a shared
   // machine can't read them from the world-readable temp dir.
-  if (!existsSync(path)) writeFileSync(path, text, { encoding: "utf-8", mode: 0o600 });
+  //
+  // `wx` refuses to overwrite an existing file. On EEXIST the file is reused
+  // only if its size matches this payload (same content hash + same size);
+  // a partial write from an interrupted earlier call, or a foreign same-named
+  // file in the shared tmpdir, must not be handed back as "the COMPLETE
+  // payload" — those get a fresh unique filename instead.
+  try {
+    writeFileSync(path, text, { encoding: "utf-8", mode: 0o600, flag: "wx" });
+  } catch (err) {
+    let reusable = false;
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
+      try {
+        reusable = statSync(path).size === bytes;
+      } catch {
+        // unreadable/unstattable (e.g. foreign 0o600 file) → write a fresh one
+      }
+    }
+    if (!reusable) {
+      path = join(tmpdir(), `atlassian-mcp-${hash}-${process.pid}.${ext}`);
+      writeFileSync(path, text, { encoding: "utf-8", mode: 0o600 });
+    }
+  }
   const summary = {
     _truncated: true,
     _file: path,
     // Actual on-disk UTF-8 byte size (NOT JS string length, which under-counts
     // multibyte chars by up to 4×). Matches `stat` / the file's true size.
-    _bytes: Buffer.byteLength(text, "utf-8"),
+    _bytes: bytes,
     _chars: text.length,
     _hint: "Response exceeded MAX_RESPONSE_CHARS. The COMPLETE payload was written to _file — read it with your filesystem/Read tool (or jq/grep) to get the full dataset; this envelope is only a preview. Alternatives: narrow the date range, use aggregation=month, or set env MAX_RESPONSE_CHARS=0 to return everything inline.",
     _preview: text.slice(0, 2000),
@@ -167,9 +201,9 @@ export function asQuery(args: Record<string, unknown>): Record<string, string | 
  */
 export const REPORTING_DATE_FILTERS = {
   productId: z.string().optional()
-    .describe("Product UUID (or comma-separated list). Use apps_list / apps_known to discover."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD"),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD"),
+    .describe("Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. Use apps_list / apps_known to discover UUIDs."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD"),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD"),
   hosting: z.enum(["cloud", "datacenter", "server"]).optional()
     .describe("Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word."),
 };
@@ -258,7 +292,7 @@ export const LICENSE_FILTERS = {
     .describe("Cloud compliance boundary. Valid values: 'commercial' (default), 'fedramp_moderate', 'isolated_cloud'. **Cloud-hosted apps only — silently ignored for server/datacenter apps.** Defaults to 'commercial' when omitted on cloud apps. NOTE: This MCP currently accepts a single value; to query multiple boundaries make separate calls (probed 2026-06-01: comma-separated lists are silently mis-parsed by the API — only repeated-param form works server-side)."),
   appEdition: z.enum(["free", "standard", "advanced"]).optional()
     .describe("Filter by app edition (case-insensitive in practice but lowercase per Atlassian's error spec)."),
-  lastUpdated: z.string().optional().describe("ISO datetime — licenses updated on/after this instant."),
+  lastUpdated: ISO_DATE.optional().describe("ISO datetime — licenses updated on/after this instant."),
 };
 
 /**
@@ -303,7 +337,7 @@ export const TX_FILTERS = {
   partnerType: z.enum(["direct", "expert", "reseller", "upgrade"]).optional(),
   billingPeriod: z.enum(["monthly", "annual"]).optional()
     .describe("Filter by billing period. Not documented in swagger but accepted by the live API."),
-  lastUpdated: z.string().optional()
+  lastUpdated: ISO_DATE.optional()
     .describe("ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound)."),
   excludeZeroTransactions: z.boolean().optional()
     .describe("If true, omits $0 transactions (e.g. Cloud Free tier)."),

@@ -1,7 +1,9 @@
 /**
- * Integration tests for privacy_security_get (read). The 3 write tools
- * (draft_put, draft_delete, publish) alter published procurement info — verified
- * statically only, never executed.
+ * Integration tests for privacy_security_get (read) plus the ONE live write
+ * E2E in the whole suite: the draft lifecycle (draft_put → get state=draft →
+ * draft_delete) is fully reversible and never touches the published version,
+ * so it's safe to execute for real. `privacy_security_publish` (public impact)
+ * remains statically verified only, never executed.
  */
 import "dotenv/config";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
@@ -52,6 +54,55 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
       const tools = await client.listTools();
       const props = (tools.find((x) => x.name === "privacy_security_get")!.inputSchema as { properties: Record<string, unknown> }).properties;
       expect(Object.keys(props).sort()).toEqual(["productId", "state"]);
+    });
+  });
+
+  // The ONE live write E2E of the suite. Fully reversible: creates a draft
+  // whose content mirrors the live version (so the published info could not
+  // change even in the worst case), verifies it exists, deletes it, and
+  // verifies the no-draft state is restored. publish is NEVER called.
+  describe("draft lifecycle (reversible write E2E)", () => {
+    afterAll(async () => {
+      // Safety net: if an assertion failed mid-lifecycle, don't leave a stray
+      // draft behind — later runs assert that no draft exists.
+      try {
+        await client.callTool("privacy_security_draft_delete", { productId: fx.primary.productId });
+      } catch {
+        /* no draft left over — nothing to clean up */
+      }
+    });
+
+    it("draft_put → get(draft) → draft_delete round-trips and restores no-draft state", async () => {
+      const productId = fx.primary.productId;
+
+      // Use the live payload as the draft body — a write with identical
+      // content, so even an accidental publish would be a no-op.
+      const live = await client.callTool<Record<string, unknown>>("privacy_security_get", { productId });
+      expect(live.commonCloud).toBeDefined();
+
+      const put = await client.callTool<{ ok: boolean; productId: string }>(
+        "privacy_security_draft_put",
+        { productId, body: live }
+      );
+      expect(put.ok).toBe(true);
+
+      const draft = await client.callTool<{ commonCloud?: Record<string, unknown> }>(
+        "privacy_security_get",
+        { productId, state: "draft" }
+      );
+      expect(draft.commonCloud).toBeDefined();
+
+      const del = await client.callTool<{ ok: boolean }>(
+        "privacy_security_draft_delete",
+        { productId }
+      );
+      expect(del.ok).toBe(true);
+
+      // Back to the initial state: no draft → the API errors again.
+      const err = await client.callToolExpectingError("privacy_security_get", {
+        productId, state: "draft",
+      });
+      expect(err.length).toBeGreaterThan(0);
     });
   });
 });

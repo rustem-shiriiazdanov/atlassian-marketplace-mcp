@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, REPORTING_DATE_FILTERS, READ_ONLY } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, REPORTING_BASE, REPORTING_DATE_FILTERS, READ_ONLY } from "./_shared.js";
 
 const INSIGHTS_BASE = `${REPORTING_BASE}/customer-insights`;
 
@@ -16,8 +16,8 @@ const INSIGHTS_BASE = `${REPORTING_BASE}/customer-insights`;
  * separately when that tool is audited.)
  */
 const INSIGHTS_DATE_FILTERS = {
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD. Filters the monthly distribution buckets."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD. Filters the monthly distribution buckets."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
 };
 
 /**
@@ -30,8 +30,8 @@ const INSIGHTS_DATE_FILTERS = {
  * ~100 × number-of-host-products).
  */
 const INSIGHTS_TIERS_FILTERS = {
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
   product: z.string().optional()
     .describe("Host application NAME — `jira` or `confluence` (case-insensitive). NOT a productId UUID or app key — anything else returns HTTP 400 'Must be a jira or confluence'. Omit to get all host products."),
 };

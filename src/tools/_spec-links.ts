@@ -244,8 +244,10 @@ export const TOOL_ENDPOINTS: Record<string, ToolEndpoint> = {
   // the swagger uses the form `…/members?limit={limit}&cursor={cursor}` and
   // the docs site renders the anchor as `…-members-limit-limit-cursor-cursor-get`.
   // Our wire request still sends `?limit=&cursor=` as normal query params —
-  // this `path` is only used for spec-URL generation and HTTP path building;
-  // query params are stripped by buildUrl before they hit the URL builder.
+  // this `path` template is used for spec-URL generation ONLY and is never
+  // passed to request(). CAUTION: buildUrl does NOT strip query strings, so a
+  // caller that did pass this template through would send the literal
+  // `{limit}`/`{cursor}` placeholders on the wire.
   developer_space_members_list:     { method: "GET",    path: "/rest/3/developer-space/{developerId}/members?limit={limit}&cursor={cursor}" },
   developer_space_member_get:       { method: "GET",    path: "/rest/3/developer-space/{developerId}/members/{aaid}" },
   developer_space_member_add:       { method: "POST",   path: "/rest/3/developer-space/{developerId}/members/{aaid}" },

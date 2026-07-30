@@ -18,7 +18,7 @@ User-tier distribution of your customers, per month, split by HOST PRODUCT. Grou
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 | `product` | `string` | no | Host application NAME — `jira` or `confluence` (case-insensitive). NOT a productId UUID or app key — anything else returns HTTP 400 'Must be a jira or confluence'. Omit to get all host products. |
 
 ## Example MCP call

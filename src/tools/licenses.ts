@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, LICENSE_FILTERS, READ_ONLY, WRITE_SAFE, EXPORT_TIMEOUT_MS, ACCEPT_CSV_JSON, exportAcceptHeader } from "./_shared.js";
+import { jsonResult, asQuery, seg, REPORTING_BASE, LICENSE_FILTERS, READ_ONLY, WRITE_SAFE, EXPORT_TIMEOUT_MS, ACCEPT_CSV_JSON, exportAcceptHeader } from "./_shared.js";
 
 // <auto-tsdoc-begin>
 /**
@@ -97,7 +97,7 @@ export function registerLicenseTools(server: McpServer): void {
     async ({ exportId }) =>
       jsonResult(
         await request({
-          path: `${REPORTING_BASE}/licenses/async/export/${exportId}/status`,
+          path: `${REPORTING_BASE}/licenses/async/export/${seg(exportId)}/status`,
         })
       )
   );
@@ -110,7 +110,7 @@ export function registerLicenseTools(server: McpServer): void {
     async ({ exportId }) =>
       jsonResult(
         await request({
-          path: `${REPORTING_BASE}/licenses/async/export/${exportId}`,
+          path: `${REPORTING_BASE}/licenses/async/export/${seg(exportId)}`,
           timeoutMs: EXPORT_TIMEOUT_MS,
         })
       )

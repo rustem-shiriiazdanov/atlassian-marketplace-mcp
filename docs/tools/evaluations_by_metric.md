@@ -20,7 +20,7 @@ Evaluation time-series grouped by a dimension. FLAT `total.series[]` (no dataset
 | `metric` | enum: `country` \| `hosting` \| `partner` \| `region` | yes | Path segment / grouping dimension. Allowable per Atlassian: `country`, `hosting`, `partner`, `region`. Anything else → HTTP 400. |
 | `aggregation` | enum: `week` \| `month` | no | Time-series bucket cadence. Default week. Invalid → 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

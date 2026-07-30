@@ -18,7 +18,7 @@ App-edition distribution of your customers' users, per month. Same shape as `cus
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Filters the monthly distribution buckets. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

@@ -179,27 +179,27 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
 
     it("rejects hosting='data_center' (wrong spelling) via Zod", async () => {
       const err = await client.callToolExpectingError("licenses_list", { hosting: "data_center" });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects sortBy='saleDate' (transactions field, not licenses)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { sortBy: "saleDate" });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects dateType='maintenance' (removed value)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { dateType: "maintenance" });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects limit=0 (too small)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { limit: 0 });
-      expect(err).toMatch(/too_small/i);
+      expect(err).toMatch(/too_small|greater than or equal/i);
     });
 
     it("rejects limit=51 (over the API max of 50)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { limit: 51 });
-      expect(err).toMatch(/too_big/i);
+      expect(err).toMatch(/too_big|less than or equal/i);
     });
 
     // -------------------------------------------------------------------------
@@ -282,11 +282,11 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         expect(data.licenses).toHaveLength(0);
       });
 
-      it("invalid date format → HTTP 400 surfaced as isError", async () => {
+      it("invalid date format is rejected client-side by Zod (no live round-trip)", async () => {
         const err = await client.callToolExpectingError("licenses_list", {
           startDate: "not-a-date",
         });
-        expect(err).toMatch(/HTTP 400|Must be a date/i);
+        expect(err).toMatch(/Expected ISO date/i);
       });
 
       it("lastUpdated filter accepts ISO date and constrains results", async () => {
@@ -364,7 +364,7 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         const err = await client.callToolExpectingError("licenses_list", {
           cloudComplianceBoundaries: "bogus" as unknown as "commercial",
         });
-        expect(err).toMatch(/invalid_enum_value/i);
+        expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
       });
 
       it("appEdition=standard accepted (returns 0 in this dev space — no Standard-edition apps)", async () => {
@@ -380,7 +380,7 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         const err = await client.callToolExpectingError("licenses_list", {
           appEdition: "Bogus" as unknown as "free",
         });
-        expect(err).toMatch(/invalid_enum_value/i);
+        expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
       });
 
       it("showLifeTimeFreeLicenses=true vs false produces different counts", async () => {

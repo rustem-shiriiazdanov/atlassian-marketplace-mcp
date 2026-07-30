@@ -20,7 +20,7 @@ Evaluations benchmark vs. ecosystem, per month. Returns `{totals:{name, evaluati
 | `productId` | `string` | no | Product UUID. Narrows to one app. (Not in the HAL template but works.) |
 | `addon` | `string` | no | App key (e.g. `com.example.your-app`). Narrows to one app. Alternative to `productId`. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

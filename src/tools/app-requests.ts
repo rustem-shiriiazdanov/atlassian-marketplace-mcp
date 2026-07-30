@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, REPORTING_BASE, READ_ONLY } from "./_shared.js";
 
 /**
  * Filters for `app_requests_and_approvals`. HAL template `{?addon*,startDate,endDate}`
@@ -14,8 +14,8 @@ const APP_REQUESTS_FILTERS = {
     .describe("Product UUID. Narrows to one app. (Not in the HAL template but works.)"),
   addon: z.string().optional()
     .describe("App key (e.g. `com.example.your-app`). Narrows to one app. Alternative to `productId`."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
 };
 
 // <auto-tsdoc-begin>

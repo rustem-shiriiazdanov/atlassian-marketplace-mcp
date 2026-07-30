@@ -206,7 +206,7 @@ describe.skipIf(!hasLiveCreds())("Block C: Transactions tools (live API)", () =>
       const err = await client.callToolExpectingError("transactions_list", {
         cloudComplianceBoundaries: "bogus" as unknown as "commercial",
       });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("appEdition=free accepted without error", async () => {
@@ -222,7 +222,7 @@ describe.skipIf(!hasLiveCreds())("Block C: Transactions tools (live API)", () =>
       const err = await client.callToolExpectingError("transactions_list", {
         appEdition: "Bogus" as unknown as "free",
       });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("excludeZeroTransactions=true omits $0 sales", async () => {
@@ -280,24 +280,24 @@ describe.skipIf(!hasLiveCreds())("Block C: Transactions tools (live API)", () =>
 
     it("rejects hosting='data_center' (wrong spelling) via Zod", async () => {
       const err = await client.callToolExpectingError("transactions_list", { hosting: "data_center" });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects saleType='sale' (not in enum)", async () => {
       const err = await client.callToolExpectingError("transactions_list", { saleType: "sale" as unknown as "new" });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects sortBy='saleDate' (wrong field — use 'date')", async () => {
       const err = await client.callToolExpectingError("transactions_list", { sortBy: "saleDate" });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects limit=0 (too small) and limit=51 (too big)", async () => {
       const a = await client.callToolExpectingError("transactions_list", { limit: 0 });
       const b = await client.callToolExpectingError("transactions_list", { limit: 51 });
-      expect(a).toMatch(/too_small/i);
-      expect(b).toMatch(/too_big/i);
+      expect(a).toMatch(/too_small|greater than or equal/i);
+      expect(b).toMatch(/too_big|less than or equal/i);
     });
   });
 
@@ -434,7 +434,7 @@ describe.skipIf(!hasLiveCreds())("Block C: Transactions tools (live API)", () =>
       const err = await client.callToolExpectingError("transactions_aggregate_by_metric", {
         metric: "month" as unknown as "country",
       });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("rejects bogus aggregation via Zod", async () => {
@@ -442,7 +442,7 @@ describe.skipIf(!hasLiveCreds())("Block C: Transactions tools (live API)", () =>
         metric: "country",
         aggregation: "daily" as unknown as "month",
       });
-      expect(err).toMatch(/invalid_enum_value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
     });
 
     it("metric supports all 6 documented values", async () => {

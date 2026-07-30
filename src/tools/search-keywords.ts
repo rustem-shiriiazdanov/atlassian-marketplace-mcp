@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY } from "./_shared.js";
+import { jsonResult, asQuery, seg, ISO_DATE, EXPORT_TIMEOUT_MS, REPORTING_BASE, READ_ONLY } from "./_shared.js";
 
 /**
  * Search-keyword endpoints are aggregates, NOT paginated lists — `offset`/`limit`/
@@ -13,8 +13,8 @@ import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY } from "./_shared.js";
  * is a PATH segment on the by_app variants.
  */
 const SK_DATE = {
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
 };
 const SK_DATE_AGG = {
   aggregation: z.enum(["week", "month"]).optional()
@@ -38,6 +38,12 @@ const SK_ACCEPT = {
   accept: z.enum(["csv", "json"]).optional()
     .describe("Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400."),
 };
+
+// QUIRK (verified live 2026-07-30): these export endpoints REQUIRE
+// `Accept: application/json` — sending `Accept: text/csv` returns HTTP 406
+// even though `accept=csv` (query) makes the body CSV. So the wire Accept
+// header stays JSON and the HTTP layer is told to pass a CSV body through
+// as raw text via `lenientJson` instead of treating it as malformed JSON.
 
 // <auto-tsdoc-begin>
 /**
@@ -104,6 +110,8 @@ export function registerSearchKeywordTools(server: McpServer): void {
       jsonResult(await request({
         path: `${REPORTING_BASE}/search-keywords/export`,
         query: asQuery(args),
+        lenientJson: true,
+        timeoutMs: EXPORT_TIMEOUT_MS,
       }))
   );
 
@@ -135,6 +143,8 @@ export function registerSearchKeywordTools(server: McpServer): void {
       jsonResult(await request({
         path: `${REPORTING_BASE}/search-keywords/source/${sourceKey}/export`,
         query: asQuery(filters),
+        lenientJson: true,
+        timeoutMs: EXPORT_TIMEOUT_MS,
       }))
   );
 
@@ -148,7 +158,7 @@ export function registerSearchKeywordTools(server: McpServer): void {
     READ_ONLY,
     async ({ productId, ...filters }) =>
       jsonResult(await request({
-        path: `${REPORTING_BASE}/products/${productId}/search-keywords`,
+        path: `${REPORTING_BASE}/products/${seg(productId)}/search-keywords`,
         query: asQuery(filters),
       }))
   );
@@ -164,8 +174,10 @@ export function registerSearchKeywordTools(server: McpServer): void {
     READ_ONLY,
     async ({ productId, ...filters }) =>
       jsonResult(await request({
-        path: `${REPORTING_BASE}/products/${productId}/search-keywords/export`,
+        path: `${REPORTING_BASE}/products/${seg(productId)}/search-keywords/export`,
         query: asQuery(filters),
+        lenientJson: true,
+        timeoutMs: EXPORT_TIMEOUT_MS,
       }))
   );
 
@@ -197,6 +209,8 @@ export function registerSearchKeywordTools(server: McpServer): void {
       jsonResult(await request({
         path: `${REPORTING_BASE}/zero-search-results-keywords/source/${sourceKey}/export`,
         query: asQuery(filters),
+        lenientJson: true,
+        timeoutMs: EXPORT_TIMEOUT_MS,
       }))
   );
 }

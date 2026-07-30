@@ -33,8 +33,8 @@ Full per-tool catalog: [`docs/TOOLS.md`](docs/TOOLS.md). Design notes: [`docs/AR
 ## Install
 
 ```bash
-git clone <this repo>
-cd Atlassian_mcp
+git clone https://github.com/rustem-shiriiazdanov/atlassian-marketplace-mcp.git
+cd atlassian-marketplace-mcp
 npm install
 npm run build
 ```

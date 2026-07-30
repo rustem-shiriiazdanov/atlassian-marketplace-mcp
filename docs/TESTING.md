@@ -579,7 +579,7 @@ Final sweep: every remaining group probed live (payload-level, not just status c
 
 - **Parent software hardening.** `version_by_build` build path segment now `encodeURIComponent`-escaped (raw interpolation would break on special chars). Pagination re-verified complete (23 products, 510+ Jira builds, no dups).
 
-- **Reversible write success-path verification (privacy-security).** Beyond the static write checks, the privacy-security **draft** round-trip was verified end-to-end against the live API: `draft_put` → `get(state=draft)` → `draft_delete`, guarded against clobbering an existing draft, non-public (never `publish`), account restored to baseline. This confirms the success paths of two DESTRUCTIVE tools reversibly. The test suite remains intentionally **non-mutating**; all other writes are not safely reversible and stay static-only.
+- **Reversible write success-path verification (privacy-security).** Beyond the static write checks, the privacy-security **draft** round-trip was verified end-to-end against the live API: `draft_put` → `get(state=draft)` → `draft_delete`, guarded against clobbering an existing draft, non-public (never `publish`), account restored to baseline. This confirms the success paths of two DESTRUCTIVE tools reversibly. **As of v0.3.3 this lifecycle is a permanent test** ("draft lifecycle (reversible write E2E)" in `privacy-security.test.ts`, with an `afterAll` draft_delete safety net) — the suite's one executed write success-path. All other writes are not safely reversible and stay static-only, keeping the suite effectively non-mutating.
 
 ## Block totals so far
 

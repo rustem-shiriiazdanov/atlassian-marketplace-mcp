@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, seg, REPORTING_BASE, TX_FILTERS, READ_ONLY, WRITE_SAFE, EXPORT_TIMEOUT_MS, ACCEPT_CSV_JSON, exportAcceptHeader } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, seg, REPORTING_BASE, TX_FILTERS, READ_ONLY, WRITE_SAFE, EXPORT_TIMEOUT_MS, ACCEPT_CSV_JSON, exportAcceptHeader } from "./_shared.js";
 
 const TX_BASE = `${REPORTING_BASE}/sales/transactions`;
 
@@ -132,8 +132,8 @@ export function registerTransactionTools(server: McpServer): void {
         .describe("Time bucket granularity for the series — month or week."),
       productId: z.string().optional()
         .describe("Optional product UUID. Not documented in swagger but accepted by the live API and applied."),
-      startDate: z.string().optional(),
-      endDate: z.string().optional(),
+      startDate: ISO_DATE.optional(),
+      endDate: ISO_DATE.optional(),
       hosting: z.enum(["cloud", "datacenter", "server"]).optional(),
     },
     READ_ONLY,
@@ -152,8 +152,8 @@ export function registerTransactionTools(server: McpServer): void {
     {
       aggregation: z.enum(["month", "week"]).optional()
         .describe("Time bucket granularity for the series — month or week."),
-      startDate: z.string().optional(),
-      endDate: z.string().optional(),
+      startDate: ISO_DATE.optional(),
+      endDate: ISO_DATE.optional(),
     },
     READ_ONLY,
     async (args) => {

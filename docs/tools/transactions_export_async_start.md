@@ -17,9 +17,9 @@ Start an async transactions export job. Returns `{export:{id}}` to poll. `accept
 
 | Name | Type | Required | Description |
 |---|---|---|---|
-| `productId` | `string` | no | Product UUID (or comma-separated list). Use apps_list / apps_known to discover. |
+| `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. Use apps_list / apps_known to discover UUIDs. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `string` | no | ISO date YYYY-MM-DD |
+| `endDate` | `any` | no | ISO date YYYY-MM-DD |
 | `hosting` | enum: `cloud` \| `datacenter` \| `server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -30,7 +30,7 @@ Start an async transactions export job. Returns `{export:{id}}` to poll. `accept
 | `saleType` | enum: `new` \| `refund` \| `downgrade` \| `renewal` \| `upgrade` | no |  |
 | `partnerType` | enum: `direct` \| `expert` \| `reseller` \| `upgrade` | no |  |
 | `billingPeriod` | enum: `monthly` \| `annual` | no | Filter by billing period. Not documented in swagger but accepted by the live API. |
-| `lastUpdated` | `string` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
+| `lastUpdated` | `any` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
 | `excludeZeroTransactions` | `boolean` | no | If true, omits $0 transactions (e.g. Cloud Free tier). |
 | `includeManualInvoice` | `boolean` | no | If true, includes manually-invoiced transactions in the response. |
 | `paymentStatus` | enum: `paid` \| `refunded` \| `uncollectible` \| `open` | no |  |

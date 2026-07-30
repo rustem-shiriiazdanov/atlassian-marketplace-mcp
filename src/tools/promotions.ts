@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, PROMO_BASE, READ_ONLY, DESTRUCTIVE } from "./_shared.js";
+import { jsonResult, seg, PROMO_BASE, READ_ONLY, DESTRUCTIVE } from "./_shared.js";
 
 // <auto-tsdoc-begin>
 /**
@@ -53,8 +53,8 @@ export function registerPromotionTools(server: McpServer): void {
     "promotions_list_paged",
     "List promotions (paginated). STRONGLY prefer this over promotions_list (the non-paged variant can time out). Returns `{_links, promotions:[…], offset, limit, totalItems, orderBy, nextId, prevId}`. Cloud uses cursor pagination via `nextId`/`prevId` (and `totalItems` is null); Server/DC uses `offset`/`limit`. Each promotion carries ~21 fields — a full page can exceed the response size cap and spill to a temp file, so page with a modest `limit`.",
     {
-      limit: z.number().int().min(1).max(1500).default(50).optional()
-        .describe("Page size for Server/DC (max 1500)"),
+      limit: z.number().int().min(1).max(1500).optional()
+        .describe("Page size for Server/DC (max 1500; API defaults to 50 when omitted)"),
       offset: z.number().int().min(0).optional()
         .describe("Skip N items for Server/DC pagination"),
       orderBy: z.enum(["START_DATE", "EXPIRATION_DATE", "CREATION_DATE"]).optional(),
@@ -140,7 +140,7 @@ export function registerPromotionTools(server: McpServer): void {
     { promotionId: z.string().describe("UUID for Cloud, string for Server/DC") },
     READ_ONLY,
     async ({ promotionId }) =>
-      jsonResult(await request({ path: `${PROMO_BASE}/${promotionId}` }))
+      jsonResult(await request({ path: `${PROMO_BASE}/${seg(promotionId)}` }))
   );
 
   server.tool(
@@ -157,12 +157,14 @@ export function registerPromotionTools(server: McpServer): void {
     },
     DESTRUCTIVE,
     async ({ promotionId, ...body }) => {
-      await request({
+      const data = await request({
         method: "PATCH",
-        path: `${PROMO_BASE}/${promotionId}`,
+        path: `${PROMO_BASE}/${seg(promotionId)}`,
         body,
       });
-      return jsonResult({ ok: true, promotionId });
+      // Return the API's updated promotion object when it sends one, so the
+      // caller doesn't need a follow-up promotions_get to see the result.
+      return jsonResult(data ?? { ok: true, promotionId });
     }
   );
 
@@ -172,7 +174,7 @@ export function registerPromotionTools(server: McpServer): void {
     { promotionId: z.string() },
     READ_ONLY,
     async ({ promotionId }) =>
-      jsonResult(await request({ path: `${PROMO_BASE}/${promotionId}/status` }))
+      jsonResult(await request({ path: `${PROMO_BASE}/${seg(promotionId)}/status` }))
   );
 
   server.tool(
@@ -181,7 +183,7 @@ export function registerPromotionTools(server: McpServer): void {
     { promotionId: z.string() },
     READ_ONLY,
     async ({ promotionId }) =>
-      jsonResult(await request({ path: `${PROMO_BASE}/${promotionId}/codes` }))
+      jsonResult(await request({ path: `${PROMO_BASE}/${seg(promotionId)}/codes` }))
   );
 
   server.tool(
@@ -190,11 +192,13 @@ export function registerPromotionTools(server: McpServer): void {
     { promotionId: z.string() },
     DESTRUCTIVE,
     async ({ promotionId }) => {
-      await request({
+      const data = await request({
         method: "POST",
-        path: `${PROMO_BASE}/${promotionId}/codes`,
+        path: `${PROMO_BASE}/${seg(promotionId)}/codes`,
       });
-      return jsonResult({ ok: true, promotionId });
+      // The response carries the newly minted single-use code — discarding it
+      // would force the caller into a racy list-and-diff to find it.
+      return jsonResult(data ?? { ok: true, promotionId });
     }
   );
 
@@ -207,7 +211,7 @@ export function registerPromotionTools(server: McpServer): void {
     },
     READ_ONLY,
     async ({ promotionId, promotionCode }) =>
-      jsonResult(await request({ path: `${PROMO_BASE}/${promotionId}/codes/${promotionCode}` }))
+      jsonResult(await request({ path: `${PROMO_BASE}/${seg(promotionId)}/codes/${seg(promotionCode)}` }))
   );
 
   server.tool(
@@ -221,7 +225,7 @@ export function registerPromotionTools(server: McpServer): void {
     async ({ promotionId, promotionCode }) => {
       await request({
         method: "DELETE",
-        path: `${PROMO_BASE}/${promotionId}/codes/${promotionCode}`,
+        path: `${PROMO_BASE}/${seg(promotionId)}/codes/${seg(promotionCode)}`,
       });
       return jsonResult({ ok: true });
     }

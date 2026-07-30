@@ -1,5 +1,44 @@
 # Changelog
 
+## v0.3.3 — 2026-07-30
+
+Full-repo audit release: HTTP-client resilience fixes, the URL-encoding spots the v0.3.2 hardening missed, client-side date validation, the suite's first (reversible) live write E2E, and repo hygiene (CI, package metadata).
+
+### HTTP client (`http-client.ts`)
+
+- **Timeout now covers the response-body read.** Previously the abort timer was cleared as soon as headers arrived, so the multi-minute CSV-export body stream — the exact thing `EXPORT_TIMEOUT_MS` documents itself as protecting — ran unbounded; a stalled stream hung the tool call forever.
+- **Non-idempotent requests are no longer retried after ambiguous failures.** A timed-out `promotions_create` may have been applied server-side; the blind retry could mint a duplicate promotion/code. Timeouts and network errors now retry GETs only (429/5xx *responses* still retry for all methods).
+- **Retried 429/5xx responses' bodies are now drained** before the retry, so undici returns connections to the keep-alive pool instead of pinning sockets during rate-limit storms.
+- **Malformed JSON now throws** instead of silently returning the raw string typed as the caller's shape (an HTML proxy error page could previously be cached by the `apps://list` resource as an empty app list for 5 minutes). Endpoints that legitimately answer CSV under an `application/json` Accept header (search-keyword exports select CSV via an `accept` *query* param; a `text/csv` header gets HTTP 406 — verified live) opt out via the new `lenientJson` request flag.
+- **`Retry-After` HTTP-date format is honored** (previously only delta-seconds parsed).
+- **Env misconfiguration no longer breaks every request opaquely**: non-numeric `HTTP_MAX_ATTEMPTS` / `HTTP_TIMEOUT_MS` / `EXPORT_TIMEOUT_MS` now fall back to defaults instead of producing `NaN` loops/instant aborts.
+
+### Tool fixes
+
+- **`seg()` path-segment encoding applied to the interpolations the v0.3.2 hardening missed**: `promotionId`/`promotionCode` in all 7 promotion handlers (including the destructive PATCH/DELETE), `exportId` in licenses + marketing-attribution async exports, and `productId` in the by-app search-keyword tools.
+- **`promotions_codes_create` now returns the newly minted single-use code** (previously discarded — the only recovery was a racy list-and-diff). `promotions_update` likewise returns the API's updated promotion object.
+- **`promotions_list_paged`**: removed the dead Zod `.default(50).optional()` (in that order the default never applies; the advertised default lied to LLM callers — the API's own default governs and is now documented).
+- **Date params validate client-side**: `startDate`/`endDate`/`lastUpdated`/`date` across all reporting schemas now require a `YYYY-MM-DD`(+optional time) shape via a shared `ISO_DATE` type, failing fast instead of costing a live HTTP 400.
+- **`productId` filter description corrected**: it claimed comma-separated lists work; the codebase's own live probes show they're silently mis-parsed (returning unfiltered data). The description now says single value only, matching reality.
+- **Search-keyword export tools** now use `EXPORT_TIMEOUT_MS` and the explicit `lenientJson` contract instead of accidentally relying on the old silent JSON-parse fallback.
+- **Server version reported to MCP clients** is now read from package.json (was hardcoded `0.1.0`, three releases stale).
+- **Prompts escape embedded quotes**: `customer_lookup`/`promo_for_customer` interpolate identifiers into quoted call templates and JQL; a `"` in an org name no longer produces broken instructions.
+- **Spill files are no longer blindly reused**: `jsonResult()` writes with `wx` and verifies size on `EEXIST`, so a partial write from an interrupted call (or a foreign same-named file in the shared tmpdir) can't be handed back as "the COMPLETE payload".
+
+### Tests
+
+- **First live write E2E**: the privacy-security draft lifecycle (`draft_put` → `get state=draft` → `draft_delete`) — fully reversible, mirrors live content, never publishes; with an `afterAll` cleanup net. All ~20 other destructive handlers remain statically verified per the no-mocks convention.
+- Fixture discovery falls back to an unfiltered `licenses_list` when the first app has no licenses (apps order isn't stable; `firstSen` is only used as a text-search value).
+- Test MCP client no longer leaks a live 90s timer per RPC.
+- Zod-error assertions widened to match MCP SDK 1.30's human-readable validation messages.
+
+### Repo hygiene
+
+- **GitHub Actions CI**: typecheck + unit tests on push/PR (Node 20 + 22). Integration tests skip themselves without credentials.
+- **package.json**: added `repository`/`homepage`/`bugs`; `prepare` builds on install (so git installs get a `dist/`); `prepublishOnly` gates publishes on typecheck + unit tests.
+- README install section uses the real clone URL.
+- Dependencies bumped (minor): MCP SDK 1.30, vitest 4.1.10, typedoc 0.28.20.
+
 ## v0.3.2 — 2026-07-16
 
 Completes the tool-by-tool live-API audit begun in v0.3.1 — every remaining tool group was probed against the live Atlassian Marketplace API (payload-level, not just status codes), schemas/docs corrected, and given real integration tests. One tool was 100% non-functional and is now fixed. No tools added or removed (a temporary `app_listing_list` was added during the audit, then reverted as a duplicate of `apps_list`). Tests grew from 206 → 378 across 29 files, all green against the live API.

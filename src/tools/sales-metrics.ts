@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, seg, REPORTING_BASE, READ_ONLY, EXPORT_TIMEOUT_MS, ACCEPT_CSV_JSON, exportAcceptHeader } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, seg, REPORTING_BASE, READ_ONLY, EXPORT_TIMEOUT_MS, ACCEPT_CSV_JSON, exportAcceptHeader } from "./_shared.js";
 
 const METRICS_BASE = `${REPORTING_BASE}/sales/metrics`;
 
@@ -17,8 +17,8 @@ const METRICS_BASE = `${REPORTING_BASE}/sales/metrics`;
 export const AGGREGATE_FILTERS = {
   aggregation: z.enum(["week", "month"]).optional()
     .describe("Time-series bucket cadence. Default: week. Affects the number of `elements[]` returned per series."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD (inclusive lower bound)."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD (inclusive upper bound)."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD (inclusive lower bound)."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD (inclusive upper bound)."),
 };
 
 /**
@@ -44,8 +44,8 @@ export const BENCHMARK_FILTERS = {
     .describe("App key (e.g. `com.example.your-app` — NOT productId UUID). Single value via this MCP. Silently ignored if `productId` is also passed."),
   productId: z.string().optional()
     .describe("Product UUID. Single value. Not documented in Atlassian's HAL query template but works as a real filter. When BOTH `addon` and `productId` are passed, `productId` wins. Invalid or non-matching UUIDs are silently ignored (full list returned)."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD. Trims `churnBenchmarkPerMonth[]` to months overlapping the window."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD. Note: data has a ~2-3 month publication lag; very recent windows can return empty `churnBenchmarkPerApp[]`."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD. Trims `churnBenchmarkPerMonth[]` to months overlapping the window."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD. Note: data has a ~2-3 month publication lag; very recent windows can return empty `churnBenchmarkPerApp[]`."),
 };
 
 /**
@@ -74,10 +74,10 @@ export const DETAILS_FILTERS = {
     .describe("Filter by partner attribution channel: `direct`, `expert`, `reseller`. NOTE: Atlassian's error message also lists `upgrade` as allowable, but passing it returns HTTP 400 (Atlassian-side contradiction, verified 2026-06-03) — so it's excluded here."),
   text: z.string().optional()
     .describe("Free-text search across event identifiers (SEN / appEntitlementNumber, transactionId, customer email, etc). Verified to narrow correctly."),
-  lastUpdated: z.string().optional()
+  lastUpdated: ISO_DATE.optional()
     .describe("ISO date YYYY-MM-DD — events whose lastUpdated is on/after this date. Verified to narrow correctly."),
-  startDate: z.string().optional().describe("ISO date YYYY-MM-DD (filters by eventDate)."),
-  endDate: z.string().optional().describe("ISO date YYYY-MM-DD (filters by eventDate)."),
+  startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD (filters by eventDate)."),
+  endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD (filters by eventDate)."),
   sortBy: z.enum(["addonName", "date", "hosting", "transactionId", "licenseId"]).optional()
     .describe("Sort field. Allowed per Atlassian: `addonName`, `date`, `hosting`, `transactionId`, `licenseId`. Anything else → HTTP 400. Only meaningful combined with `order=asc` (see `order`)."),
   order: z.enum(["asc", "desc"]).optional()

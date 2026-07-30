@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, REPORTING_BASE, READ_ONLY } from "./_shared.js";
 
 // <auto-tsdoc-begin>
 /**
@@ -48,8 +48,8 @@ export function registerEvaluationTools(server: McpServer): void {
         .describe("Path segment / grouping dimension. Allowable per Atlassian: `country`, `hosting`, `partner`, `region`. Anything else → HTTP 400."),
       aggregation: z.enum(["week", "month"]).optional()
         .describe("Time-series bucket cadence. Default week. Invalid → 400."),
-      startDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
-      endDate: z.string().optional().describe("ISO date YYYY-MM-DD."),
+      startDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
+      endDate: ISO_DATE.optional().describe("ISO date YYYY-MM-DD."),
     },
     READ_ONLY,
     async ({ metric, ...filters }) => {

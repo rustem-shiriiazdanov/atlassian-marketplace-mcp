@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { request } from "../http-client.js";
-import { jsonResult, asQuery, REPORTING_BASE, READ_ONLY, EXPORT_TIMEOUT_MS, exportAcceptHeader } from "./_shared.js";
+import { jsonResult, asQuery, ISO_DATE, REPORTING_BASE, READ_ONLY, EXPORT_TIMEOUT_MS, exportAcceptHeader } from "./_shared.js";
 
 // <auto-tsdoc-begin>
 /**
@@ -44,7 +44,7 @@ export function registerFreeStarterTools(server: McpServer): void {
     "free_starter_tier_export",
     "Export Cloud free-starter-tier entitlements (free users on your apps) as of a single date. Returns JSON array of `{day, licenseId, appEntitlementId, entitlementNumber, parentEdition, dateOfEvaluation, parentUnitCount, technicalEmail, vendorId, addonName, addonKey, productId}` by default; pass `accept=csv` for CSV. QUIRKS (Atlassian-side, verified 2026-06-03): (1) takes a SINGLE `date` snapshot — NOT a startDate/endDate range (ranges are silently ignored, yielding a future-dated default). (2) The CSV format OMITS the `productId` column that JSON includes (11 cols vs 12 keys). (3) A valid-shaped but non-existent `productId` returns HTTP 500 (not an empty result).",
     {
-      date: z.string().optional()
+      date: ISO_DATE.optional()
         .describe("ISO date YYYY-MM-DD — the snapshot date. Omit for the API default (a future-dated default, so usually you want to set this)."),
       productId: z.string().optional()
         .describe("Product UUID — narrows the export to one app (verified: 263→50 rows, all matching)."),
