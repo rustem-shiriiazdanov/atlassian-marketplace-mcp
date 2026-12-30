@@ -281,12 +281,22 @@ try {
   // Probe the apps until one has a record, so a 404 on the primary app isn't a false FAIL.
   {
     let compatProductId = null;
-    for (const app of discovery.apps ?? []) {
-      const r = await client.call("cloud_migration_compat_get", { productId: app.productId });
-      if (!r.isError) { compatProductId = app.productId; break; }
+    let probeFailure = null; // a non-404 error is a real failure, not "no record"
+    const probed = discovery.apps ?? [];
+    for (const app of probed) {
+      try {
+        const r = await client.call("cloud_migration_compat_get", { productId: app.productId });
+        if (!r.isError) { compatProductId = app.productId; break; }
+        const text = r.content?.[0]?.text ?? "isError";
+        if (!/HTTP 404 /.test(text)) { probeFailure = text; break; }
+      } catch (e) {
+        probeFailure = e?.message ?? String(e);
+        break;
+      }
     }
-    if (compatProductId) await run("Cloud migration", "cloud_migration_compat_get", { productId: compatProductId });
-    else record("Cloud migration", "cloud_migration_compat_get", "SKIP", Date.now(), 0, "no app in this space has a migration-compat record (404 for all)");
+    if (probeFailure) record("Cloud migration", "cloud_migration_compat_get", "FAIL", Date.now(), 0, summarize(probeFailure));
+    else if (compatProductId) await run("Cloud migration", "cloud_migration_compat_get", { productId: compatProductId });
+    else record("Cloud migration", "cloud_migration_compat_get", "SKIP", Date.now(), 0, `none of the ${probed.length} apps probed has a migration-compat record (HTTP 404 for each)`);
   }
 
   // ---------- Parent software chain ----------

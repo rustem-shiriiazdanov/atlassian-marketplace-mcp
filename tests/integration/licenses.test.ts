@@ -566,14 +566,17 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         limit: 2,
       });
       // Try to download immediately, before the job has had time to complete.
-      const err = await client.callToolExpectingError("licenses_export_async_download", {
-        exportId: start.export.id,
-      });
-      // We expect either a 404 with "Export is being processed" — or, if Atlassian
-      // happens to be fast enough today, the call succeeds. We're checking the
-      // error path here; allow it to be flaky by also accepting an HTTP 200 quietly.
-      // Just ensure it's not throwing for another reason.
-      expect(err).toMatch(/HTTP 404|Export is being processed|expected.*to fail/i);
+      // Two legitimate outcomes: the job is still running → 404 "Export is being
+      // processed"; or Atlassian was fast enough (exports are param-deduped, so an
+      // earlier identical start may already be COMPLETED) → the download succeeds.
+      // Any OTHER error is a failure.
+      let err: string | null = null;
+      try {
+        await client.callTool("licenses_export_async_download", { exportId: start.export.id });
+      } catch (e) {
+        err = (e as Error).message;
+      }
+      if (err !== null) expect(err).toMatch(/HTTP 404|Export is being processed/i);
     });
 
     it("status requires exportId (Zod)", async () => {

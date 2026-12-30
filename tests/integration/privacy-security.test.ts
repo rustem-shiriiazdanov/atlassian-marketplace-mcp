@@ -40,7 +40,7 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
       const err = await client.callToolExpectingError("privacy_security_get", {
         productId: fx.primary.productId, state: "draft",
       });
-      expect(err.length).toBeGreaterThan(0);
+      expect(err).toMatch(/HTTP 404 /);
     });
 
     it("invalid state is rejected by our Zod enum", async () => {
@@ -72,8 +72,13 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
       if (!ownDraft) return;
       try {
         await client.callTool("privacy_security_draft_delete", { productId: fx.primary.productId });
-      } catch {
-        /* no draft left over — nothing to clean up */
+      } catch (e) {
+        // 404 = the draft is already gone. Anything else means OUR draft may still
+        // be in the vendor account — say so loudly and fail the run.
+        if (!/HTTP 404 /.test(String(e))) {
+          console.error(`[privacy-security] CLEANUP FAILED — a test draft may be left on ${fx.primary.productId}; delete it with privacy_security_draft_delete. Cause: ${String(e)}`);
+          throw e;
+        }
       }
     });
 
@@ -82,11 +87,13 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
 
       // Guard: draft_put overwrites and draft_delete removes whatever draft is
       // there. If someone already has a draft in progress, skip — do not touch it.
+      // (Best effort: the API has no conditional write, so a draft created in the
+      // console in the instant between this check and the put is not protected.)
       let preExisting = true;
       try {
         await client.callTool("privacy_security_get", { productId, state: "draft" });
       } catch (e) {
-        if (!/\b404\b/.test(String(e))) throw e; // only "no draft" (404) is a green light
+        if (!/HTTP 404 /.test(String(e))) throw e; // only the API's own 404 ("no draft") is a green light
         preExisting = false;
       }
       if (preExisting) {
@@ -130,7 +137,7 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
       const err = await client.callToolExpectingError("privacy_security_get", {
         productId, state: "draft",
       });
-      expect(err.length).toBeGreaterThan(0);
+      expect(err).toMatch(/HTTP 404 /); // the draft is really gone, not just "some error"
     });
   });
 });

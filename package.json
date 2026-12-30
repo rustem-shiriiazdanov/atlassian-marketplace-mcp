@@ -52,7 +52,7 @@
     "docs:all": "npm run build && npm run docs:tsdoc && npm run build && npm run docs:tools && npm run docs:tool-pages && npm run docs:api && npm run docs:verify-links"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "dotenv": "^16.4.5",
     "zod": "^4.6.7"
   },
