@@ -19,7 +19,7 @@ Cloud renewal TIME-SERIES. `total.datasets[]` split by billing period (`Annual`,
 |---|---|---|---|
 | `aggregation` | enum: `week` \| `month` | no | Time-series bucket cadence. Default: week. Affects the number of `elements[]` returned per series. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (inclusive lower bound). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
 
 ## Example MCP call
 

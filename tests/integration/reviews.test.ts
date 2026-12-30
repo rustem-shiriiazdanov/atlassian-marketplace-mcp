@@ -73,12 +73,34 @@ describe.skipIf(!hasLiveCreds())("Block E: Reviews tools (live API)", () => {
       expect(Object.keys(props).sort()).toEqual(["cursor", "hosting", "limit", "productId", "sort"]);
     });
 
-    it("sort=highest_rated returns stars in non-increasing order; sort=lowest_rated non-decreasing", async () => {
+    it("sort=highest_rated / lowest_rated order by rating normalized to the 5-point scale", async () => {
       if (!productWithReviews) return;
-      const hi = await client.callTool<ReviewsResponse>("reviews_list", { productId: productWithReviews, sort: "highest_rated", limit: 10 });
-      for (let i = 1; i < hi.reviews.length; i++) expect(hi.reviews[i].stars).toBeLessThanOrEqual(hi.reviews[i - 1].stars);
-      const lo = await client.callTool<ReviewsResponse>("reviews_list", { productId: productWithReviews, sort: "lowest_rated", limit: 10 });
-      for (let i = 1; i < lo.reviews.length; i++) expect(lo.reviews[i].stars).toBeGreaterThanOrEqual(lo.reviews[i - 1].stars);
+      // Marketplace moved to 5-star ratings in 2026. Legacy reviews
+      // (transitionedToFiveStarRating=false) keep their 1–4 `stars`; the API
+      // ranks them as stars × 5/4, so a legacy 4 ties with a new 5 and raw
+      // `stars` can legitimately look out of order.
+      const norm = (r: Review) => (r.transitionedToFiveStarRating ? r.stars : (r.stars * 5) / 4);
+      const hi = await client.callTool<ReviewsResponse>("reviews_list", { productId: productWithReviews, sort: "highest_rated", limit: 50 });
+      for (let i = 1; i < hi.reviews.length; i++) expect(norm(hi.reviews[i])).toBeLessThanOrEqual(norm(hi.reviews[i - 1]));
+      const lo = await client.callTool<ReviewsResponse>("reviews_list", { productId: productWithReviews, sort: "lowest_rated", limit: 50 });
+      for (let i = 1; i < lo.reviews.length; i++) expect(norm(lo.reviews[i])).toBeGreaterThanOrEqual(norm(lo.reviews[i - 1]));
+    });
+
+    it("stars use two scales: legacy reviews are 1–4, transitioned reviews 1–5; averageStars is the 5-point mean", async () => {
+      if (!productWithReviews) return;
+      const d = await client.callTool<ReviewsResponse>("reviews_list", { productId: productWithReviews, limit: 50 });
+      for (const r of d.reviews) {
+        expect(typeof r.transitionedToFiveStarRating).toBe("boolean");
+        expect(r.stars).toBeGreaterThanOrEqual(1);
+        expect(r.stars).toBeLessThanOrEqual(r.transitionedToFiveStarRating ? 5 : 4);
+      }
+      expect(d.averageStars).toBeGreaterThanOrEqual(1);
+      expect(d.averageStars).toBeLessThanOrEqual(5);
+      if (d.reviews.length === d.count) {
+        // Whole review set on one page → the mean is reproducible exactly.
+        const mean = d.reviews.reduce((t, r) => t + (r.transitionedToFiveStarRating ? r.stars : (r.stars * 5) / 4), 0) / d.count;
+        expect(d.averageStars).toBeCloseTo(mean, 6);
+      }
     });
 
     it("invalid sort value is rejected by our Zod enum", async () => {

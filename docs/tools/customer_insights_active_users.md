@@ -18,7 +18,7 @@ Paid-vs-non-paid active-user distribution across the customer base, per month. G
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Filters the monthly distribution buckets. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

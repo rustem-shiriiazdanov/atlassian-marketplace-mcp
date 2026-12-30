@@ -18,7 +18,7 @@ Geographic-region distribution of your customers' users, per month. Returns `use
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Filters the monthly distribution buckets. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

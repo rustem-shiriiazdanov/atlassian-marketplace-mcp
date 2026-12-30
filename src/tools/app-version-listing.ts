@@ -83,7 +83,7 @@ export function registerAppVersionListingTools(server: McpServer): void {
     {
       appSoftwareId: z.string(),
       buildNumber: z.union([z.string(), z.number()]),
-      body: z.record(z.unknown()).describe("Version listing payload"),
+      body: z.record(z.string(), z.unknown()).describe("Version listing payload"),
     },
     DESTRUCTIVE,
     async ({ appSoftwareId, buildNumber, body }) => {
@@ -102,7 +102,7 @@ export function registerAppVersionListingTools(server: McpServer): void {
     {
       appSoftwareId: z.string(),
       buildNumber: z.union([z.string(), z.number()]),
-      body: z.record(z.unknown()),
+      body: z.record(z.string(), z.unknown()),
     },
     DESTRUCTIVE,
     async ({ appSoftwareId, buildNumber, body }) => {

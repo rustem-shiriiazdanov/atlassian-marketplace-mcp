@@ -25,8 +25,8 @@ Export of license-event details for a sale metric. `accept=csv` (default) return
 | `partnerType` | enum: `direct` \| `expert` \| `reseller` | no | Filter by partner attribution channel: `direct`, `expert`, `reseller`. NOTE: Atlassian's error message also lists `upgrade` as allowable, but passing it returns HTTP 400 (Atlassian-side contradiction, verified 2026-06-03) — so it's excluded here. |
 | `text` | `string` | no | Free-text search across event identifiers (SEN / appEntitlementNumber, transactionId, customer email, etc). Verified to narrow correctly. |
 | `lastUpdated` | `string` | no | ISO date YYYY-MM-DD — events whose lastUpdated is on/after this date. Verified to narrow correctly. |
-| `startDate` | `any` | no | ISO date YYYY-MM-DD (filters by eventDate). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (filters by eventDate). |
+| `startDate` | `string` | no | ISO date YYYY-MM-DD (filters by eventDate). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (filters by eventDate). |
 | `sortBy` | enum: `addonName` \| `date` \| `hosting` \| `transactionId` \| `licenseId` | no | Sort field. Allowed per Atlassian: `addonName`, `date`, `hosting`, `transactionId`, `licenseId`. Anything else → HTTP 400. Only meaningful combined with `order=asc` (see `order`). |
 | `order` | enum: `asc` \| `desc` | no | Sort direction. **`asc` works; `desc` is unreliable on this endpoint** — Atlassian returns a non-monotonic ordering for `order=desc` (verified 2026-06-03). With no `sortBy`, `order` is ignored entirely. Prefer `sortBy=date&order=asc` and reverse client-side if you need descending. |
 | `accept` | enum: `csv` \| `json` | no | Output format: `csv` (default for these exports — header-rowed CSV string) or `json` (array of records). Invalid → HTTP 400. |

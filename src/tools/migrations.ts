@@ -58,7 +58,7 @@ export function registerMigrationTools(server: McpServer): void {
     "Create cloud-migration compatibility info for an app. PUT semantics — body is the full document.",
     {
       productId: z.string(),
-      body: z.record(z.unknown()).describe("Migration compatibility payload"),
+      body: z.record(z.string(), z.unknown()).describe("Migration compatibility payload"),
     },
     DESTRUCTIVE,
     async ({ productId, body }) => {
@@ -76,7 +76,7 @@ export function registerMigrationTools(server: McpServer): void {
     "Patch cloud-migration compatibility info (partial update).",
     {
       productId: z.string(),
-      body: z.record(z.unknown()).describe("Partial migration compatibility payload"),
+      body: z.record(z.string(), z.unknown()).describe("Partial migration compatibility payload"),
     },
     DESTRUCTIVE,
     async ({ productId, body }) => {

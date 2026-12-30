@@ -26,7 +26,7 @@ Raw customer feedback entries (uninstall/disable/unsubscribe events with reasons
 | `anonymous` | `boolean` | no | `true` returns only anonymized feedback (empty `fullName`); `false` only attributed. Invalid value → 400. |
 | `text` | `string` | no | Free-text search across the feedback message and identifiers. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (filters by feedback date). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no | Max 50 (server cap). `_links.next` carries the next page. |
 

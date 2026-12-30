@@ -19,7 +19,7 @@ Export variant of zero-result keywords. Returns the FULL DATA directly as a JSON
 |---|---|---|---|
 | `sourceKey` | enum: `marketplace` | yes | Search source. ONLY `marketplace` is supported for zero-result keywords (unlike the other search-keyword tools, `embedded-marketplace` is rejected with HTTP 400). |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | enum: `csv` \| `json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ## Example MCP call

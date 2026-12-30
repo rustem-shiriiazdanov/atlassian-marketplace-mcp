@@ -19,7 +19,7 @@ Export variant of source-filtered search keywords. UNLIKE the partner/by_app exp
 |---|---|---|---|
 | `sourceKey` | enum: `marketplace` \| `embedded-marketplace` | yes | Search source. Allowable: `marketplace` (public marketplace.atlassian.com search) or `embedded-marketplace` (in-product 'find apps' search). Invalid → HTTP 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | enum: `csv` \| `json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ## Example MCP call

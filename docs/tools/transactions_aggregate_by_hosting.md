@@ -23,7 +23,7 @@ Friendly alias for transactions_aggregate_by_metric(metric='hosting'). HAL templ
 |---|---|---|---|
 | `aggregation` | enum: `month` \| `week` | no | Time bucket granularity for the series — month or week. |
 | `startDate` | `string` | no |  |
-| `endDate` | `any` | no |  |
+| `endDate` | `string` | no |  |
 
 ## Example MCP call
 

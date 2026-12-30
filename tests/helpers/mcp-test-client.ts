@@ -118,18 +118,22 @@ export class McpTestClient {
    * `result.isError = true` (NOT as a JSON-RPC error), so we have to inspect the result.
    */
   async callToolExpectingError(name: string, args: Record<string, unknown>): Promise<string> {
+    let result: { content: Array<{ text: string }>; isError?: boolean };
     try {
-      const result = await this.rpc<{ content: Array<{ text: string }>; isError?: boolean }>(
+      result = await this.rpc<{ content: Array<{ text: string }>; isError?: boolean }>(
         "tools/call",
         { name, arguments: args }
       );
-      if (result.isError) {
-        return result.content?.[0]?.text ?? "(isError but no text)";
-      }
-      throw new Error(`expected tool ${name} to fail, but it succeeded`);
     } catch (e) {
+      // JSON-RPC level failure (e.g. input validation) — that IS the expected error.
       return (e as Error).message;
     }
+    if (result.isError) {
+      return result.content?.[0]?.text ?? "(isError but no text)";
+    }
+    // Must be thrown OUTSIDE the try above: it used to be caught there and returned
+    // as if it were the tool's error text, so "expected an error" could never fail.
+    throw new Error(`expected tool ${name} to fail, but it succeeded`);
   }
 
   async listTools(): Promise<Array<{ name: string; description?: string; inputSchema: unknown; annotations?: unknown }>> {

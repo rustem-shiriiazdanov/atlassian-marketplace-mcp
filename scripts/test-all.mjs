@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // End-to-end test sweep of the safe MCP tools.
-// Speaks MCP over stdio to the local server, drives all read-only tools + 3 async-export starts
-// + a promotion write cycle, and emits a pass/fail report.
+// Speaks MCP over stdio to the local server, drives all read-only tools + 3 async-export starts,
+// and emits a pass/fail report. With RUN_PROMO_WRITE=1 it also runs a promotion write cycle
+// (creates a real, non-deletable test promotion — hence opt-in).
 
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -160,7 +161,7 @@ try {
       throw new Error("no apps in this developer space — cannot drive smoke tests");
     }
     PRIMARY_PRODUCT_ID = discovery.apps[0].productId;
-    PRIMARY_APPKEY = discovery.apps[0].addonKey;
+    PRIMARY_APPKEY = discovery.apps[0].appKey ?? discovery.apps[0].addonKey; // compact apps_list uses `appKey`; full payload `addonKey`
     console.error(`[discovery] using primary app: ${PRIMARY_APPKEY} (${PRIMARY_PRODUCT_ID})`);
   }
   await run("Apps", "apps_known", {});
@@ -276,7 +277,27 @@ try {
 
   // ---------- Privacy & migrations (reads) ----------
   await run("Privacy & security", "privacy_security_get", { productId: PRIMARY_PRODUCT_ID });
-  await run("Cloud migration", "cloud_migration_compat_get", { productId: PRIMARY_PRODUCT_ID });
+  // Only some apps have a migration-compat record; the rest answer HTTP 404 (documented).
+  // Probe the apps until one has a record, so a 404 on the primary app isn't a false FAIL.
+  {
+    let compatProductId = null;
+    let probeFailure = null; // a non-404 error is a real failure, not "no record"
+    const probed = discovery.apps ?? [];
+    for (const app of probed) {
+      try {
+        const r = await client.call("cloud_migration_compat_get", { productId: app.productId });
+        if (!r.isError) { compatProductId = app.productId; break; }
+        const text = r.content?.[0]?.text ?? "isError";
+        if (!/HTTP 404 /.test(text)) { probeFailure = text; break; }
+      } catch (e) {
+        probeFailure = e?.message ?? String(e);
+        break;
+      }
+    }
+    if (probeFailure) record("Cloud migration", "cloud_migration_compat_get", "FAIL", Date.now(), 0, summarize(probeFailure));
+    else if (compatProductId) await run("Cloud migration", "cloud_migration_compat_get", { productId: compatProductId });
+    else record("Cloud migration", "cloud_migration_compat_get", "SKIP", Date.now(), 0, `none of the ${probed.length} apps probed has a migration-compat record (HTTP 404 for each)`);
+  }
 
   // ---------- Parent software chain ----------
   if (discovery.parentSoftwareId) {
@@ -406,7 +427,15 @@ try {
     await run(area, downloadTool, { exportId });
   }
 
-  // ---------- Promo write cycle (with cleanup) ----------
+  // ---------- Promo write cycle (OPT-IN) ----------
+  // Creates a REAL promotion (MCP_TEST_<date>, 1% off, expires in 2 days). There is
+  // no promotion-delete endpoint, so it stays in the vendor account until it expires.
+  // Therefore off by default: run with RUN_PROMO_WRITE=1 to include it.
+  if (process.env.RUN_PROMO_WRITE !== "1") {
+    for (const n of ["promotions_create", "promotions_update", "promotions_codes_create", "promotions_code_delete"]) {
+      record("Promotions", n, "SKIP", Date.now(), 0, "write cycle is opt-in (set RUN_PROMO_WRITE=1) — it leaves a real promotion behind");
+    }
+  } else {
   console.error("[promo] write-cycle test...");
   const tag = new Date().toISOString().slice(0,10);
   const expires = new Date(Date.now() + 2 * 86400_000).toISOString().slice(0,10);
@@ -453,6 +482,8 @@ try {
       record("Promotions", n, "SKIP", Date.now(), 0, "promotions_create failed");
     }
   }
+
+  } // end RUN_PROMO_WRITE
 
 } finally {
   client.close();

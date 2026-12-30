@@ -179,27 +179,27 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
 
     it("rejects hosting='data_center' (wrong spelling) via Zod", async () => {
       const err = await client.callToolExpectingError("licenses_list", { hosting: "data_center" });
-      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
     });
 
     it("rejects sortBy='saleDate' (transactions field, not licenses)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { sortBy: "saleDate" });
-      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
     });
 
     it("rejects dateType='maintenance' (removed value)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { dateType: "maintenance" });
-      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
     });
 
     it("rejects limit=0 (too small)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { limit: 0 });
-      expect(err).toMatch(/too_small|greater than or equal/i);
+      expect(err).toMatch(/too_small|greater than or equal|too small/i);
     });
 
     it("rejects limit=51 (over the API max of 50)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { limit: 51 });
-      expect(err).toMatch(/too_big|less than or equal/i);
+      expect(err).toMatch(/too_big|less than or equal|too big/i);
     });
 
     // -------------------------------------------------------------------------
@@ -364,7 +364,7 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         const err = await client.callToolExpectingError("licenses_list", {
           cloudComplianceBoundaries: "bogus" as unknown as "commercial",
         });
-        expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+        expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
       });
 
       it("appEdition=standard accepted (returns 0 in this dev space — no Standard-edition apps)", async () => {
@@ -380,7 +380,7 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         const err = await client.callToolExpectingError("licenses_list", {
           appEdition: "Bogus" as unknown as "free",
         });
-        expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+        expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
       });
 
       it("showLifeTimeFreeLicenses=true vs false produces different counts", async () => {
@@ -566,24 +566,27 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         limit: 2,
       });
       // Try to download immediately, before the job has had time to complete.
-      const err = await client.callToolExpectingError("licenses_export_async_download", {
-        exportId: start.export.id,
-      });
-      // We expect either a 404 with "Export is being processed" — or, if Atlassian
-      // happens to be fast enough today, the call succeeds. We're checking the
-      // error path here; allow it to be flaky by also accepting an HTTP 200 quietly.
-      // Just ensure it's not throwing for another reason.
-      expect(err).toMatch(/HTTP 404|Export is being processed|expected.*to fail/i);
+      // Two legitimate outcomes: the job is still running → 404 "Export is being
+      // processed"; or Atlassian was fast enough (exports are param-deduped, so an
+      // earlier identical start may already be COMPLETED) → the download succeeds.
+      // Any OTHER error is a failure.
+      let err: string | null = null;
+      try {
+        await client.callTool("licenses_export_async_download", { exportId: start.export.id });
+      } catch (e) {
+        err = (e as Error).message;
+      }
+      if (err !== null) expect(err).toMatch(/HTTP 404|Export is being processed/i);
     });
 
     it("status requires exportId (Zod)", async () => {
       const err = await client.callToolExpectingError("licenses_export_async_status", {});
-      expect(err).toMatch(/required|invalid_type/i);
+      expect(err).toMatch(/required|invalid_type|invalid input: expected/i);
     });
 
     it("download requires exportId (Zod)", async () => {
       const err = await client.callToolExpectingError("licenses_export_async_download", {});
-      expect(err).toMatch(/required|invalid_type/i);
+      expect(err).toMatch(/required|invalid_type|invalid input: expected/i);
     });
   });
 });

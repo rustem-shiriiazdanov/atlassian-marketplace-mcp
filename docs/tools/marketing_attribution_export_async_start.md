@@ -21,7 +21,7 @@ Start an async export of marketing-attribution data. Returns `{export:{id}}` —
 | `addon` | `string` | no | App key (e.g. `com.example.your-app`) to scope the export to one app. |
 | `text` | `string` | no | Free-text search filter applied to the exported attribution rows. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | enum: `csv` \| `json` | no | Format the eventual download produces (`csv`\|`json`). The start response itself is always the `{export:{id}}` envelope. |
 
 ## Example MCP call
