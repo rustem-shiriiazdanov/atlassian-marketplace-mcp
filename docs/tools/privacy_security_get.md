@@ -11,7 +11,7 @@ group: Tool reference — Privacy & security
 
 ## Description
 
-Get privacy & security information for an app (used by enterprise procurement reviewers). Returns `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) returns the published version; `state=draft` the unpublished draft (404 if none exists). Invalid state → HTTP 400.
+Get privacy & security information for an app (used by enterprise procurement reviewers). Returns `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) returns the published version; `state=draft` the unpublished draft (404 if none exists). Invalid state → HTTP 400. The tool always sends an explicit `state` (defaulting to `live`): the raw API, called WITHOUT `state`, returns the draft whenever one exists (recognizable by `properties.formStatus: "SAVED"` instead of `"APPROVED"`), which would silently pass unpublished data off as the live record.
 
 ## Parameters
 

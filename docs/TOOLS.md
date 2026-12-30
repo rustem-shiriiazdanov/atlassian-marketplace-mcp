@@ -1,6 +1,6 @@
 # Catalog: tools, resources, prompts
 
-Atlassian Marketplace MCP — **95 tools**, **3 resources**, **4 prompts**. Generated from live MCP responses on 2026-07-30.
+Atlassian Marketplace MCP — **95 tools**, **3 resources**, **4 prompts**. Generated from live MCP responses on 2026-12-30.
 
 Conventions:
 
@@ -274,7 +274,7 @@ Start an async license export job. Returns `{export:{id}}` to poll. `accept=csv|
 |---|---|---|---|
 | `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. ... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD |
 | `hosting` | `enum: cloud, datacenter, server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -294,7 +294,7 @@ Start an async license export job. Returns `{export:{id}}` to poll. `accept=csv|
 | `showLifeTimeFreeLicenses` | `boolean` | no | If true, scope the response to lifetime-free-tier licenses. If false (default), excludes them. |
 | `cloudComplianceBoundaries` | `enum: commercial, fedramp_moderate, isolated_cloud` | no | Cloud compliance boundary. Valid values: 'commercial' (default), 'fedramp_moderate', 'isolated_cloud'. **Cloud-hosted apps only — silently ignored for server/datacenter apps.** Defaults to 'commerc... |
 | `appEdition` | `enum: free, standard, advanced` | no | Filter by app edition (case-insensitive in practice but lowercase per Atlassian's error spec). |
-| `lastUpdated` | `any` | no | ISO datetime — licenses updated on/after this instant. |
+| `lastUpdated` | `string` | no | ISO datetime — licenses updated on/after this instant. |
 | `accept` | `enum: csv, json` | no | Output format: `csv` (default for these exports — header-rowed CSV string) or `json` (array of records). Invalid → HTTP 400. |
 
 ### `licenses_export_async_status`
@@ -317,7 +317,7 @@ Synchronous export of licenses. `accept=csv` (default) returns a CSV string; `ac
 |---|---|---|---|
 | `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. ... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD |
 | `hosting` | `enum: cloud, datacenter, server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -337,7 +337,7 @@ Synchronous export of licenses. `accept=csv` (default) returns a CSV string; `ac
 | `showLifeTimeFreeLicenses` | `boolean` | no | If true, scope the response to lifetime-free-tier licenses. If false (default), excludes them. |
 | `cloudComplianceBoundaries` | `enum: commercial, fedramp_moderate, isolated_cloud` | no | Cloud compliance boundary. Valid values: 'commercial' (default), 'fedramp_moderate', 'isolated_cloud'. **Cloud-hosted apps only — silently ignored for server/datacenter apps.** Defaults to 'commerc... |
 | `appEdition` | `enum: free, standard, advanced` | no | Filter by app edition (case-insensitive in practice but lowercase per Atlassian's error spec). |
-| `lastUpdated` | `any` | no | ISO datetime — licenses updated on/after this instant. |
+| `lastUpdated` | `string` | no | ISO datetime — licenses updated on/after this instant. |
 | `accept` | `enum: csv, json` | no | Output format: `csv` (default for these exports — header-rowed CSV string) or `json` (array of records). Invalid → HTTP 400. |
 
 ### `licenses_list`
@@ -350,7 +350,7 @@ List licenses for the developer space (paginated, offset/limit). Use 'text' to f
 |---|---|---|---|
 | `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. ... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD |
 | `hosting` | `enum: cloud, datacenter, server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -370,7 +370,7 @@ List licenses for the developer space (paginated, offset/limit). Use 'text' to f
 | `showLifeTimeFreeLicenses` | `boolean` | no | If true, scope the response to lifetime-free-tier licenses. If false (default), excludes them. |
 | `cloudComplianceBoundaries` | `enum: commercial, fedramp_moderate, isolated_cloud` | no | Cloud compliance boundary. Valid values: 'commercial' (default), 'fedramp_moderate', 'isolated_cloud'. **Cloud-hosted apps only — silently ignored for server/datacenter apps.** Defaults to 'commerc... |
 | `appEdition` | `enum: free, standard, advanced` | no | Filter by app edition (case-insensitive in practice but lowercase per Atlassian's error spec). |
-| `lastUpdated` | `any` | no | ISO datetime — licenses updated on/after this instant. |
+| `lastUpdated` | `string` | no | ISO datetime — licenses updated on/after this instant. |
 
 ## Transactions
 
@@ -388,7 +388,7 @@ Friendly alias for transactions_aggregate_by_metric(metric='hosting'). HAL templ
 |---|---|---|---|
 | `aggregation` | `enum: month, week` | no | Time bucket granularity for the series — month or week. |
 | `startDate` | `string` | no |  |
-| `endDate` | `any` | no |  |
+| `endDate` | `string` | no |  |
 
 ### `transactions_aggregate_by_metric`
 
@@ -402,7 +402,7 @@ Aggregated sales grouped by a metric path segment. Maps to /sales/transactions/{
 | `aggregation` | `enum: month, week` | no | Time bucket granularity for the series — month or week. |
 | `productId` | `string` | no | Optional product UUID. Not documented in swagger but accepted by the live API and applied. |
 | `startDate` | `string` | no |  |
-| `endDate` | `any` | no |  |
+| `endDate` | `string` | no |  |
 | `hosting` | `enum: cloud, datacenter, server` | no |  |
 
 ### `transactions_export_async_download`
@@ -425,7 +425,7 @@ Start an async transactions export job. Returns `{export:{id}}` to poll. `accept
 |---|---|---|---|
 | `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. ... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD |
 | `hosting` | `enum: cloud, datacenter, server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -436,7 +436,7 @@ Start an async transactions export job. Returns `{export:{id}}` to poll. `accept
 | `saleType` | `enum: new, refund, downgrade, renewal, upgrade` | no |  |
 | `partnerType` | `enum: direct, expert, reseller, upgrade` | no |  |
 | `billingPeriod` | `enum: monthly, annual` | no | Filter by billing period. Not documented in swagger but accepted by the live API. |
-| `lastUpdated` | `any` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
+| `lastUpdated` | `string` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
 | `excludeZeroTransactions` | `boolean` | no | If true, omits $0 transactions (e.g. Cloud Free tier). |
 | `includeManualInvoice` | `boolean` | no | If true, includes manually-invoiced transactions in the response. |
 | `paymentStatus` | `enum: paid, refunded, uncollectible, open` | no |  |
@@ -464,7 +464,7 @@ Synchronous export of transactions. `accept=csv` (default) returns a CSV string;
 |---|---|---|---|
 | `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. ... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD |
 | `hosting` | `enum: cloud, datacenter, server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -475,7 +475,7 @@ Synchronous export of transactions. `accept=csv` (default) returns a CSV string;
 | `saleType` | `enum: new, refund, downgrade, renewal, upgrade` | no |  |
 | `partnerType` | `enum: direct, expert, reseller, upgrade` | no |  |
 | `billingPeriod` | `enum: monthly, annual` | no | Filter by billing period. Not documented in swagger but accepted by the live API. |
-| `lastUpdated` | `any` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
+| `lastUpdated` | `string` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
 | `excludeZeroTransactions` | `boolean` | no | If true, omits $0 transactions (e.g. Cloud Free tier). |
 | `includeManualInvoice` | `boolean` | no | If true, includes manually-invoiced transactions in the response. |
 | `paymentStatus` | `enum: paid, refunded, uncollectible, open` | no |  |
@@ -493,7 +493,7 @@ List sales transactions for this vendor's apps (refunds appear inline as negativ
 |---|---|---|---|
 | `productId` | `string` | no | Product UUID — SINGLE value only. Comma-separated lists are silently mis-parsed by Atlassian (returns unfiltered data); for multiple products make separate calls per product and union client-side. ... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD |
 | `hosting` | `enum: cloud, datacenter, server` | no | Note: 'datacenter' is one word, not 'data_center'. Response objects use capitalized 'Cloud'/'Server'/'Data Center' but the filter param is lowercase one-word. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no |  |
@@ -504,7 +504,7 @@ List sales transactions for this vendor's apps (refunds appear inline as negativ
 | `saleType` | `enum: new, refund, downgrade, renewal, upgrade` | no |  |
 | `partnerType` | `enum: direct, expert, reseller, upgrade` | no |  |
 | `billingPeriod` | `enum: monthly, annual` | no | Filter by billing period. Not documented in swagger but accepted by the live API. |
-| `lastUpdated` | `any` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
+| `lastUpdated` | `string` | no | ISO date/datetime — returns transactions updated ON OR AFTER this date (inclusive lower bound). |
 | `excludeZeroTransactions` | `boolean` | no | If true, omits $0 transactions (e.g. Cloud Free tier). |
 | `includeManualInvoice` | `boolean` | no | If true, includes manually-invoiced transactions in the response. |
 | `paymentStatus` | `enum: paid, refunded, uncollectible, open` | no |  |
@@ -534,7 +534,7 @@ Evaluation time-series grouped by a dimension. FLAT `total.series[]` (no dataset
 | `metric` | `enum: country, hosting, partner, region` | yes | Path segment / grouping dimension. Allowable per Atlassian: `country`, `hosting`, `partner`, `region`. Anything else → HTTP 400. |
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence. Default week. Invalid → 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Feedback
 
@@ -555,7 +555,7 @@ Raw customer feedback entries (uninstall/disable/unsubscribe events with reasons
 | `anonymous` | `boolean` | no | `true` returns only anonymized feedback (empty `fullName`); `false` only attributed. Invalid value → 400. |
 | `text` | `string` | no | Free-text search across the feedback message and identifiers. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (filters by feedback date). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `offset` | `integer` | no |  |
 | `limit` | `integer` | no | Max 50 (server cap). `_links.next` carries the next page. |
 
@@ -570,7 +570,7 @@ Feedback time-series grouped by a metric. FLAT `total.series[]` (no datasets, no
 | `metric` | `enum: reason, type` | yes | Path segment. Allowable per Atlassian: `reason` or `type`. Anything else → HTTP 400. |
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence. Default week. Invalid → 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Customer insights
 
@@ -583,7 +583,7 @@ Paid-vs-non-paid active-user distribution across the customer base, per month. G
 | Arg | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Filters the monthly distribution buckets. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `customer_insights_editions`
 
@@ -594,7 +594,7 @@ App-edition distribution of your customers' users, per month. Same shape as `cus
 | Arg | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Filters the monthly distribution buckets. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `customer_insights_regions`
 
@@ -605,7 +605,7 @@ Geographic-region distribution of your customers' users, per month. Returns `use
 | Arg | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Filters the monthly distribution buckets. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `customer_insights_tiers`
 
@@ -616,7 +616,7 @@ User-tier distribution of your customers, per month, split by HOST PRODUCT. Grou
 | Arg | Type | Required | Description |
 |---|---|---|---|
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `product` | `string` | no | Host application NAME — `jira` or `confluence` (case-insensitive). NOT a productId UUID or app key — anything else returns HTTP 400 'Must be a jira or confluence'. Omit to get all host products. |
 
 ## Sales metrics
@@ -631,7 +631,7 @@ Cloud churn TIME-SERIES (not a single rate). Returns `total.datasets` split by b
 |---|---|---|---|
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence. Default: week. Affects the number of `elements[]` returned per series. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (inclusive lower bound). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
 
 ### `metrics_churn_benchmark`
 
@@ -644,7 +644,7 @@ Per-app monthly churn benchmark vs. ecosystem average. Returns `churnBenchmarkPe
 | `addon` | `string` | no | App key (e.g. `com.example.your-app` — NOT productId UUID). Single value via this MCP. Silently ignored if `productId` is also passed. |
 | `productId` | `string` | no | Product UUID. Single value. Not documented in Atlassian's HAL query template but works as a real filter. When BOTH `addon` and `productId` are passed, `productId` wins. Invalid or non-matching UUID... |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Trims `churnBenchmarkPerMonth[]` to months overlapping the window. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. Note: data has a ~2-3 month publication lag; very recent windows can return empty `churnBenchmarkPerApp[]`. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. Note: data has a ~2-3 month publication lag; very recent windows can return empty `churnBenchmarkPerApp[]`. |
 
 ### `metrics_conversion`
 
@@ -656,7 +656,7 @@ Cloud evaluation→paid conversion TIME-SERIES. Shape differs from churn/renewal
 |---|---|---|---|
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence. Default: week. Affects the number of `elements[]` returned per series. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (inclusive lower bound). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
 
 ### `metrics_details_by_metric`
 
@@ -674,8 +674,8 @@ License-event details underlying a sale metric. Returns `events[]` rows: `{addon
 | `partnerType` | `enum: direct, expert, reseller` | no | Filter by partner attribution channel: `direct`, `expert`, `reseller`. NOTE: Atlassian's error message also lists `upgrade` as allowable, but passing it returns HTTP 400 (Atlassian-side contradicti... |
 | `text` | `string` | no | Free-text search across event identifiers (SEN / appEntitlementNumber, transactionId, customer email, etc). Verified to narrow correctly. |
 | `lastUpdated` | `string` | no | ISO date YYYY-MM-DD — events whose lastUpdated is on/after this date. Verified to narrow correctly. |
-| `startDate` | `any` | no | ISO date YYYY-MM-DD (filters by eventDate). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (filters by eventDate). |
+| `startDate` | `string` | no | ISO date YYYY-MM-DD (filters by eventDate). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (filters by eventDate). |
 | `sortBy` | `enum: addonName, date, hosting, transactionId, licenseId` | no | Sort field. Allowed per Atlassian: `addonName`, `date`, `hosting`, `transactionId`, `licenseId`. Anything else → HTTP 400. Only meaningful combined with `order=asc` (see `order`). |
 | `order` | `enum: asc, desc` | no | Sort direction. **`asc` works; `desc` is unreliable on this endpoint** — Atlassian returns a non-monotonic ordering for `order=desc` (verified 2026-06-03). With no `sortBy`, `order` is ignored enti... |
 | `offset` | `integer` | no |  |
@@ -697,8 +697,8 @@ Export of license-event details for a sale metric. `accept=csv` (default) return
 | `partnerType` | `enum: direct, expert, reseller` | no | Filter by partner attribution channel: `direct`, `expert`, `reseller`. NOTE: Atlassian's error message also lists `upgrade` as allowable, but passing it returns HTTP 400 (Atlassian-side contradicti... |
 | `text` | `string` | no | Free-text search across event identifiers (SEN / appEntitlementNumber, transactionId, customer email, etc). Verified to narrow correctly. |
 | `lastUpdated` | `string` | no | ISO date YYYY-MM-DD — events whose lastUpdated is on/after this date. Verified to narrow correctly. |
-| `startDate` | `any` | no | ISO date YYYY-MM-DD (filters by eventDate). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (filters by eventDate). |
+| `startDate` | `string` | no | ISO date YYYY-MM-DD (filters by eventDate). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (filters by eventDate). |
 | `sortBy` | `enum: addonName, date, hosting, transactionId, licenseId` | no | Sort field. Allowed per Atlassian: `addonName`, `date`, `hosting`, `transactionId`, `licenseId`. Anything else → HTTP 400. Only meaningful combined with `order=asc` (see `order`). |
 | `order` | `enum: asc, desc` | no | Sort direction. **`asc` works; `desc` is unreliable on this endpoint** — Atlassian returns a non-monotonic ordering for `order=desc` (verified 2026-06-03). With no `sortBy`, `order` is ignored enti... |
 | `accept` | `enum: csv, json` | no | Output format: `csv` (default for these exports — header-rowed CSV string) or `json` (array of records). Invalid → HTTP 400. |
@@ -713,7 +713,7 @@ Cloud renewal TIME-SERIES. `total.datasets[]` split by billing period (`Annual`,
 |---|---|---|---|
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence. Default: week. Affects the number of `elements[]` returned per series. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (inclusive lower bound). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
 
 ## Benchmarks
 
@@ -728,7 +728,7 @@ Evaluations benchmark vs. ecosystem, per month. Returns `{totals:{name, evaluati
 | `productId` | `string` | no | Product UUID. Narrows to one app. (Not in the HAL template but works.) |
 | `addon` | `string` | no | App key (e.g. `com.example.your-app`). Narrows to one app. Alternative to `productId`. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `benchmark_sales`
 
@@ -741,7 +741,7 @@ Sales benchmark vs. ecosystem, per month. Returns `{total:{name, salesBenchmarkP
 | `productId` | `string` | no | Product UUID. Narrows to one app. (Not in the HAL template but works.) |
 | `addon` | `string` | no | App key (e.g. `com.example.your-app`). Narrows to one app. Alternative to `productId`. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Marketing attribution
 
@@ -767,7 +767,7 @@ Start an async export of marketing-attribution data. Returns `{export:{id}}` —
 | `addon` | `string` | no | App key (e.g. `com.example.your-app`) to scope the export to one app. |
 | `text` | `string` | no | Free-text search filter applied to the exported attribution rows. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | `enum: csv, json` | no | Format the eventual download produces (`csv`\|`json`). The start response itself is always the `{export:{id}}` envelope. |
 
 ### `marketing_attribution_export_async_status`
@@ -793,7 +793,7 @@ Marketplace 'request app' / 'approve app' activity, per month. Benchmark-style a
 | `productId` | `string` | no | Product UUID. Narrows to one app. (Not in the HAL template but works.) |
 | `addon` | `string` | no | App key (e.g. `com.example.your-app`). Narrows to one app. Alternative to `productId`. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Reviews
 
@@ -835,13 +835,13 @@ Post or update a vendor response to a review. PUBLIC IMPACT: response is visible
 
 **📖 Spec:** `GET /rest/3/products/{productId}/reviews` — [docs](https://developer.atlassian.com/platform/marketplace/rest/v4/api-group-reviews/#api-rest-3-products-productid-reviews-get)
 
-List customer reviews for an app. CURSOR-paginated (not offset). Returns `{productId, reviews:[{id, content, stars, date, totalVotes, helpfulVotes, productHosting, isFlagged, authorName, transitionedToFiveStarRating}], cursor, count, averageStars}` where `count` is the total review count, `averageStars` the overall rating, and `cursor` the token for the next page. Pass `cursor` back to page forward. NOTE: reviews contain author names + free-text (PII).
+List customer reviews for an app. CURSOR-paginated (not offset). Returns `{productId, reviews:[{id, content, stars, date, totalVotes, helpfulVotes, productHosting, isFlagged, authorName, transitionedToFiveStarRating}], cursor, count, averageStars}` where `count` is the total review count, `averageStars` the overall rating, and `cursor` the token for the next page. Pass `cursor` back to page forward. ⚠️ `stars` is on TWO SCALES: reviews with `transitionedToFiveStarRating: false` are legacy reviews rated 1–4 (4 = top rating); reviews with `true` are rated 1–5. To compare or average them, convert legacy values with `stars × 5/4` (legacy 4 → 5.0) — that is exactly how the API computes `averageStars` (always on the 5-point scale) and how the `highest_rated`/`lowest_rated` sorts rank rows, so a legacy 4 ties with a new 5. NOTE: reviews contain author names + free-text (PII).
 
 | Arg | Type | Required | Description |
 |---|---|---|---|
 | `productId` | `string` | yes | Product UUID (from apps_list / apps_known). |
 | `hosting` | `enum: cloud, server, datacenter` | no | Filter reviews by the reviewer's hosting platform. Narrows by each row's `productHosting`. Invalid value → HTTP 400. |
-| `sort` | `enum: recent, helpful, highest_rated, lowest_rated` | no | Sort order. `recent` (newest first), `helpful` (most helpful votes), `highest_rated`/`lowest_rated` (by stars). Invalid → HTTP 400. (The param is `sort` with these enum values — NOT `sortBy`/`order... |
+| `sort` | `enum: recent, helpful, highest_rated, lowest_rated` | no | Sort order. `recent` (newest first), `helpful` (most helpful votes), `highest_rated`/`lowest_rated` (by rating normalized to 5 points — legacy 1–4-scale reviews count as `stars × 5/4`, so raw `star... |
 | `limit` | `integer` | no | Page size (caps the `reviews[]` array). |
 | `cursor` | `string` | no | Opaque pagination token from a previous response's `cursor`. This endpoint is cursor-based — `offset` is NOT supported (silently ignored). |
 
@@ -858,7 +858,7 @@ Top search keywords for one app. Returns `{summary:{addonName, addonKey, leading
 | `productId` | `string` | yes | Product UUID (path segment; from apps_list / apps_known). |
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence for the `elements[]` arrays. Default week. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `search_keywords_by_app_export`
 
@@ -871,7 +871,7 @@ Export variant of per-app search keywords. Returns the data INLINE as `{_links:{
 | `productId` | `string` | yes | Product UUID (path segment). |
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence for the `elements[]` arrays. Default week. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | `enum: csv, json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ### `search_keywords_by_source`
@@ -884,7 +884,7 @@ Top search keywords for one source. Returns `{details:[{searchKeyword, percentag
 |---|---|---|---|
 | `sourceKey` | `enum: marketplace, embedded-marketplace` | yes | Search source. Allowable: `marketplace` (public marketplace.atlassian.com search) or `embedded-marketplace` (in-product 'find apps' search). Invalid → HTTP 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `search_keywords_by_source_export`
 
@@ -896,7 +896,7 @@ Export variant of source-filtered search keywords. UNLIKE the partner/by_app exp
 |---|---|---|---|
 | `sourceKey` | `enum: marketplace, embedded-marketplace` | yes | Search source. Allowable: `marketplace` (public marketplace.atlassian.com search) or `embedded-marketplace` (in-product 'find apps' search). Invalid → HTTP 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | `enum: csv, json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ### `search_keywords_partner`
@@ -909,7 +909,7 @@ Top search keywords across all the partner's apps (developer-space wide). Return
 |---|---|---|---|
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence for the `elements[]` arrays. Default week. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `search_keywords_partner_export`
 
@@ -921,7 +921,7 @@ Export variant of partner-wide search keywords. With `accept=json` (default) ret
 |---|---|---|---|
 | `aggregation` | `enum: week, month` | no | Time-series bucket cadence for the `elements[]` arrays. Default week. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | `enum: csv, json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ## Search keywords — zero results
@@ -936,7 +936,7 @@ Keywords that produced ZERO search results, for one source — SEO gap analysis.
 |---|---|---|---|
 | `sourceKey` | `enum: marketplace` | yes | Search source. ONLY `marketplace` is supported for zero-result keywords (unlike the other search-keyword tools, `embedded-marketplace` is rejected with HTTP 400). |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ### `zero_search_results_keywords_export`
 
@@ -948,7 +948,7 @@ Export variant of zero-result keywords. Returns the FULL DATA directly as a JSON
 |---|---|---|---|
 | `sourceKey` | `enum: marketplace` | yes | Search source. ONLY `marketplace` is supported for zero-result keywords (unlike the other search-keyword tools, `embedded-marketplace` is rejected with HTTP 400). |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | `enum: csv, json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ## Free starter tier
@@ -1154,7 +1154,7 @@ Create or update the draft privacy-and-security information (not yet public). PU
 
 **📖 Spec:** `GET /rest/3/privacy-and-security/products/{productId}` — [docs](https://developer.atlassian.com/platform/marketplace/rest/v4/api-group-privacy-and-security/#api-rest-3-privacy-and-security-products-productid-get)
 
-Get privacy & security information for an app (used by enterprise procurement reviewers). Returns `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) returns the published version; `state=draft` the unpublished draft (404 if none exists). Invalid state → HTTP 400.
+Get privacy & security information for an app (used by enterprise procurement reviewers). Returns `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) returns the published version; `state=draft` the unpublished draft (404 if none exists). Invalid state → HTTP 400. The tool always sends an explicit `state` (defaulting to `live`): the raw API, called WITHOUT `state`, returns the draft whenever one exists (recognizable by `properties.formStatus: "SAVED"` instead of `"APPROVED"`), which would silently pass unpublished data off as the live record.
 
 | Arg | Type | Required | Description |
 |---|---|---|---|

@@ -20,7 +20,7 @@ Per-app monthly churn benchmark vs. ecosystem average. Returns `churnBenchmarkPe
 | `addon` | `string` | no | App key (e.g. `com.example.your-app` — NOT productId UUID). Single value via this MCP. Silently ignored if `productId` is also passed. |
 | `productId` | `string` | no | Product UUID. Single value. Not documented in Atlassian's HAL query template but works as a real filter. When BOTH `addon` and `productId` are passed, `productId` wins. Invalid or non-matching UUIDs are silently ignored (full list returned). |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. Trims `churnBenchmarkPerMonth[]` to months overlapping the window. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. Note: data has a ~2-3 month publication lag; very recent windows can return empty `churnBenchmarkPerApp[]`. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. Note: data has a ~2-3 month publication lag; very recent windows can return empty `churnBenchmarkPerApp[]`. |
 
 ## Example MCP call
 

@@ -53,7 +53,7 @@ export function registerArtifactTools(server: McpServer): void {
     {
       url: z.string().url().describe("Public URL of the artifact to fetch and store (sent to the API as the required `uri` field)."),
       // The fetch endpoint accepts additional metadata; pass through as body.
-      extra: z.record(z.unknown()).optional()
+      extra: z.record(z.string(), z.unknown()).optional()
         .describe("Optional extra fields to include in the fetch request body"),
     },
     WRITE_SAFE,

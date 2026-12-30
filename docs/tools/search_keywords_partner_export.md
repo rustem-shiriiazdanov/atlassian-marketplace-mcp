@@ -19,7 +19,7 @@ Export variant of partner-wide search keywords. With `accept=json` (default) ret
 |---|---|---|---|
 | `aggregation` | enum: `week` \| `month` | no | Time-series bucket cadence for the `elements[]` arrays. Default week. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 | `accept` | enum: `csv` \| `json` | no | Output format: `json` (default) or `csv` (returns a CSV string with a header row). Invalid → HTTP 400. |
 
 ## Example MCP call

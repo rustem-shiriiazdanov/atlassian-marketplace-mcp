@@ -48,7 +48,7 @@ export function registerPartnerMetricsTools(server: McpServer): void {
       developerId: z.string().optional().default(config.developerId),
       limit: z.number().int().min(1).optional().describe("Max result rows to return."),
       offset: z.number().int().min(0).optional().describe("Result-row offset for paging."),
-      body: z.record(z.unknown()).describe("ReportingMetricTimeSeriesRequestBody — see the tool description for the required shape."),
+      body: z.record(z.string(), z.unknown()).describe("ReportingMetricTimeSeriesRequestBody — see the tool description for the required shape."),
     },
     READ_ONLY,
     async ({ developerId, body, ...query }) =>

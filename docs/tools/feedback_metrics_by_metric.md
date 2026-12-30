@@ -20,7 +20,7 @@ Feedback time-series grouped by a metric. FLAT `total.series[]` (no datasets, no
 | `metric` | enum: `reason` \| `type` | yes | Path segment. Allowable per Atlassian: `reason` or `type`. Anything else → HTTP 400. |
 | `aggregation` | enum: `week` \| `month` | no | Time-series bucket cadence. Default week. Invalid → 400. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD. |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD. |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD. |
 
 ## Example MCP call
 

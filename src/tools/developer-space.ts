@@ -132,7 +132,7 @@ export function registerDeveloperSpaceTools(server: McpServer): void {
     {
       developerId: z.string().optional().default(config.developerId),
       aaid: z.string(),
-      body: z.record(z.unknown()).optional().describe("Optional payload (role, etc.)"),
+      body: z.record(z.string(), z.unknown()).optional().describe("Optional payload (role, etc.)"),
     },
     DESTRUCTIVE,
     async ({ developerId, aaid, body }) => {
@@ -151,7 +151,7 @@ export function registerDeveloperSpaceTools(server: McpServer): void {
     {
       developerId: z.string().optional().default(config.developerId),
       aaid: z.string(),
-      body: z.record(z.unknown()),
+      body: z.record(z.string(), z.unknown()),
     },
     DESTRUCTIVE,
     async ({ developerId, aaid, body }) => {

@@ -19,7 +19,7 @@ Cloud churn TIME-SERIES (not a single rate). Returns `total.datasets` split by b
 |---|---|---|---|
 | `aggregation` | enum: `week` \| `month` | no | Time-series bucket cadence. Default: week. Affects the number of `elements[]` returned per series. |
 | `startDate` | `string` | no | ISO date YYYY-MM-DD (inclusive lower bound). |
-| `endDate` | `any` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
+| `endDate` | `string` | no | ISO date YYYY-MM-DD (inclusive upper bound). |
 
 ## Example MCP call
 

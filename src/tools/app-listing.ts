@@ -55,7 +55,7 @@ export function registerAppListingTools(server: McpServer): void {
     "Update Marketplace product listing metadata. PUBLIC IMPACT: changes appear on the app's marketplace page after approval. PUT semantics — body should be a full listing object.",
     {
       productId: z.string(),
-      body: z.record(z.unknown()).describe("Full listing payload (matches the GET response shape)"),
+      body: z.record(z.string(), z.unknown()).describe("Full listing payload (matches the GET response shape)"),
     },
     DESTRUCTIVE,
     async ({ productId, body }) => {

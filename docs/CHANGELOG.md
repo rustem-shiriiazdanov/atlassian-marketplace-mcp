@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.3.4 — 2026-12-30
+
+Five-month re-audit against the live API (all 95 tools): two API behaviours had drifted or been mis-documented, plus Windows fixes for the test/docs tooling and a dependency refresh (zod 4, MCP SDK 1.32).
+
+### Tool fixes
+
+- **`privacy_security_get` now really defaults to the published version.** The description promised `state=live` by default, but the tool sent no `state` at all — and the raw API, called without `state`, returns the **draft** whenever one exists (`properties.formStatus: "SAVED"` instead of `"APPROVED"`; verified live with a reversible draft). Unpublished data could be read as the live record. The tool now always sends an explicit `state` (`live` unless `draft` is requested).
+- **`reviews_list` documents the two star scales.** Marketplace moved to 5-star ratings in 2026: reviews with `transitionedToFiveStarRating: false` are legacy reviews rated 1–4 (4 = top), reviews with `true` are rated 1–5. `averageStars` and the `highest_rated`/`lowest_rated` sorts use `stars × 5/4` for legacy rows (verified: reproduces `averageStars` exactly on every app), so a legacy 4 ties with a new 5 and raw `stars` can look out of order. Description and `sort` param doc updated; no behaviour change.
+
+### Dependencies
+
+- **zod 3 → 4** (clears GHSA-mrhx-c7xc-m3w5). Only source change: `z.record(z.unknown())` → `z.record(z.string(), z.unknown())` (13 body params). Effects visible to MCP clients, all cosmetic: shared date params are emitted inline (`type: string` + pattern) instead of as `$ref`s — the generated tool docs now show `string` where they showed `any`; integer params carry explicit safe-integer bounds; `additionalProperties: false` is no longer emitted (runtime is unchanged — unknown args were and are silently stripped). Validation messages use zod 4 wording (`Invalid option: expected one of …`, `Too small: …`, `Invalid input: expected string, received undefined`).
+- **@modelcontextprotocol/sdk 1.30 → 1.32.3**, vitest 4.1.12 / vite 8.4, and `npm audit fix` for the rest: 19 advisories → 2 (both `minimatch` via `typedoc`, dev-only docs generator, no fixed release yet).
+
+### Tests & tooling
+
+- **Privacy draft E2E is now actually guarded.** It skips when a draft already exists for the app (it used to overwrite and then delete it, despite the docs saying "guarded"), its cleanup only removes a draft the test itself created, and it asserts that a no-`state` read still returns the live record while a draft exists.
+- **Reviews sort test is scale-aware**, plus a new test that pins the two-scale rule and the `averageStars` formula.
+- **Validation-message assertions accept zod 3 and zod 4 wording** (licenses, transactions).
+- **Windows fixes:** `tests/unit/_shared.test.ts` imported `dist` via a bare `D:\…` path (3 unit tests failed with `ERR_UNSUPPORTED_ESM_URL_SCHEME`); `scripts/fix-external-links.mjs` resolved `docs/api` via `URL.pathname` (`/D:/…` → ENOENT, breaking `npm run docs:api`). CI now also runs on `windows-latest`.
+- **`npm run test:safe` no longer creates a promotion by default.** The promotion write cycle leaves a real, non-deletable `MCP_TEST_<date>` promotion in the vendor account; it is now opt-in via `RUN_PROMO_WRITE=1`.
+- **Smoke harness un-staled:** it read the app key from `addonKey` (the compact `apps_list` returns `appKey`), so `app_software_get_by_appkey` failed and 5 dependent tools were skipped; and it reported the documented 404 of `cloud_migration_compat_get` (apps without a compat record) as a failure — it now probes for an app that has one. Result: 72 PASS / 0 FAIL / 7 SKIP.
+- **Node requirement for tests documented:** the Vitest 4 toolchain needs Node ≥ 20.19 or ≥ 22.12 (the server itself still runs on ≥ 20).
+
 ## v0.3.3 — 2026-07-30
 
 Full-repo audit release: HTTP-client resilience fixes, the URL-encoding spots the v0.3.2 hardening missed, client-side date validation, the suite's first (reversible) live write E2E, and repo hygiene (CI, package metadata).

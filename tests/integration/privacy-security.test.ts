@@ -62,9 +62,14 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
   // change even in the worst case), verifies it exists, deletes it, and
   // verifies the no-draft state is restored. publish is NEVER called.
   describe("draft lifecycle (reversible write E2E)", () => {
+    // True only while a draft created BY THIS TEST exists. The cleanup below
+    // must never delete a draft a human has in progress in the vendor console.
+    let ownDraft = false;
+
     afterAll(async () => {
-      // Safety net: if an assertion failed mid-lifecycle, don't leave a stray
-      // draft behind — later runs assert that no draft exists.
+      // Safety net: if an assertion failed mid-lifecycle, don't leave our own
+      // stray draft behind — later runs assert that no draft exists.
+      if (!ownDraft) return;
       try {
         await client.callTool("privacy_security_draft_delete", { productId: fx.primary.productId });
       } catch {
@@ -72,14 +77,30 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
       }
     });
 
-    it("draft_put → get(draft) → draft_delete round-trips and restores no-draft state", async () => {
+    it("draft_put → get(draft) → draft_delete round-trips and restores no-draft state", async (ctx) => {
       const productId = fx.primary.productId;
+
+      // Guard: draft_put overwrites and draft_delete removes whatever draft is
+      // there. If someone already has a draft in progress, skip — do not touch it.
+      let preExisting = true;
+      try {
+        await client.callTool("privacy_security_get", { productId, state: "draft" });
+      } catch (e) {
+        if (!/\b404\b/.test(String(e))) throw e; // only "no draft" (404) is a green light
+        preExisting = false;
+      }
+      if (preExisting) {
+        console.warn(`[privacy-security] a draft already exists for ${productId} — skipping the write E2E to avoid clobbering it`);
+        ctx.skip();
+        return;
+      }
 
       // Use the live payload as the draft body — a write with identical
       // content, so even an accidental publish would be a no-op.
       const live = await client.callTool<Record<string, unknown>>("privacy_security_get", { productId });
       expect(live.commonCloud).toBeDefined();
 
+      ownDraft = true; // set before the write so cleanup runs even if put throws midway
       const put = await client.callTool<{ ok: boolean; productId: string }>(
         "privacy_security_draft_put",
         { productId, body: live }
@@ -92,11 +113,18 @@ describe.skipIf(!hasLiveCreds())("Block F: Privacy & security (live API)", () =>
       );
       expect(draft.commonCloud).toBeDefined();
 
+      // Regression guard: with a draft present the raw API's no-`state` default
+      // flips to the draft. The tool pins `state=live`, so the default call must
+      // still return the published record, byte-for-byte.
+      const defDuringDraft = await client.callTool<Record<string, unknown>>("privacy_security_get", { productId });
+      expect(JSON.stringify(defDuringDraft)).toBe(JSON.stringify(live));
+
       const del = await client.callTool<{ ok: boolean }>(
         "privacy_security_draft_delete",
         { productId }
       );
       expect(del.ok).toBe(true);
+      ownDraft = false;
 
       // Back to the initial state: no draft → the API errors again.
       const err = await client.callToolExpectingError("privacy_security_get", {

@@ -45,17 +45,19 @@ import { jsonResult, asQuery, seg, READ_ONLY, DESTRUCTIVE } from "./_shared.js";
 export function registerPrivacySecurityTools(server: McpServer): void {
   server.tool(
     "privacy_security_get",
-    "Get privacy & security information for an app (used by enterprise procurement reviewers). Returns `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) returns the published version; `state=draft` the unpublished draft (404 if none exists). Invalid state → HTTP 400.",
+    "Get privacy & security information for an app (used by enterprise procurement reviewers). Returns `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) returns the published version; `state=draft` the unpublished draft (404 if none exists). Invalid state → HTTP 400. The tool always sends an explicit `state` (defaulting to `live`): the raw API, called WITHOUT `state`, returns the draft whenever one exists (recognizable by `properties.formStatus: \"SAVED\"` instead of `\"APPROVED\"`), which would silently pass unpublished data off as the live record.",
     {
       productId: z.string(),
       state: z.enum(["live", "draft"]).optional()
         .describe("Which version to fetch: `live` (published, default) or `draft` (unpublished). Invalid → HTTP 400; `draft` → 404 if none exists."),
     },
     READ_ONLY,
-    async ({ productId, ...filters }) =>
+    async ({ productId, state }) =>
       jsonResult(await request({
         path: `/rest/3/privacy-and-security/products/${seg(productId)}`,
-        query: asQuery(filters),
+        // Always explicit: an omitted `state` makes the API return the draft
+        // when one exists, not the published version.
+        query: asQuery({ state: state ?? "live" }),
       }))
   );
 
@@ -64,7 +66,7 @@ export function registerPrivacySecurityTools(server: McpServer): void {
     "Create or update the draft privacy-and-security information (not yet public). PUT — full replace.",
     {
       productId: z.string(),
-      body: z.record(z.unknown()).describe("Full privacy-and-security payload"),
+      body: z.record(z.string(), z.unknown()).describe("Full privacy-and-security payload"),
     },
     DESTRUCTIVE,
     async ({ productId, body }) => {

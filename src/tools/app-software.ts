@@ -92,7 +92,7 @@ export function registerAppSoftwareTools(server: McpServer): void {
     "Create a new version for an app-software. PUBLIC IMPACT (eventually): once a version is approved and listing is published, customers can install it.",
     {
       appSoftwareId: z.string(),
-      body: z.record(z.unknown()).describe("Version creation payload"),
+      body: z.record(z.string(), z.unknown()).describe("Version creation payload"),
     },
     DESTRUCTIVE,
     async ({ appSoftwareId, body }) => {
@@ -125,7 +125,7 @@ export function registerAppSoftwareTools(server: McpServer): void {
     {
       appSoftwareId: z.string(),
       buildNumber: z.union([z.string(), z.number()]),
-      body: z.record(z.unknown()),
+      body: z.record(z.string(), z.unknown()),
     },
     DESTRUCTIVE,
     async ({ appSoftwareId, buildNumber, body }) => {
@@ -158,7 +158,7 @@ export function registerAppSoftwareTools(server: McpServer): void {
     "Create a new access token for this app-software. CREDENTIAL: the returned token must be stored securely — Atlassian will not show it again.",
     {
       appSoftwareId: z.string(),
-      body: z.record(z.unknown()).optional().describe("Optional token-creation payload (scope, label, etc.)"),
+      body: z.record(z.string(), z.unknown()).optional().describe("Optional token-creation payload (scope, label, etc.)"),
     },
     DESTRUCTIVE,
     async ({ appSoftwareId, body }) => {

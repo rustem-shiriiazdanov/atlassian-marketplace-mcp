@@ -9,7 +9,7 @@ import { existsSync, readFileSync, unlinkSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { asQuery, jsonResult } from "../../src/tools/_shared.js";
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "../../..");
@@ -23,7 +23,7 @@ const REPO_ROOT = resolve(fileURLToPath(import.meta.url), "../../..");
  */
 function runJsonResultWith(envValue: string, payloadSize: number): { truncated: boolean } {
   const script = `
-    import { jsonResult } from ${JSON.stringify(join(REPO_ROOT, "dist/tools/_shared.js"))};
+    import { jsonResult } from ${JSON.stringify(pathToFileURL(join(REPO_ROOT, "dist/tools/_shared.js")).href)};
     const out = jsonResult({ rows: new Array(${payloadSize}).fill("padding-text-block-to-inflate-size") });
     let parsed; try { parsed = JSON.parse(out.content[0].text); } catch { parsed = {}; }
     process.stdout.write(JSON.stringify({ truncated: parsed._truncated === true }));

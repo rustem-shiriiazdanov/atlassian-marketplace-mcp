@@ -9,8 +9,9 @@
  */
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("../docs/api/", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../docs/api/", import.meta.url));
 
 // External-link pattern: <a ... href="http(s)://..." ...> (no target= yet)
 const EXTERNAL_LINK = /<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([^>]*?)>/gi;

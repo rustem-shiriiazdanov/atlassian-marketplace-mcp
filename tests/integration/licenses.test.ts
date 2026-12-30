@@ -179,27 +179,27 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
 
     it("rejects hosting='data_center' (wrong spelling) via Zod", async () => {
       const err = await client.callToolExpectingError("licenses_list", { hosting: "data_center" });
-      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
     });
 
     it("rejects sortBy='saleDate' (transactions field, not licenses)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { sortBy: "saleDate" });
-      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
     });
 
     it("rejects dateType='maintenance' (removed value)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { dateType: "maintenance" });
-      expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+      expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
     });
 
     it("rejects limit=0 (too small)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { limit: 0 });
-      expect(err).toMatch(/too_small|greater than or equal/i);
+      expect(err).toMatch(/too_small|greater than or equal|too small/i);
     });
 
     it("rejects limit=51 (over the API max of 50)", async () => {
       const err = await client.callToolExpectingError("licenses_list", { limit: 51 });
-      expect(err).toMatch(/too_big|less than or equal/i);
+      expect(err).toMatch(/too_big|less than or equal|too big/i);
     });
 
     // -------------------------------------------------------------------------
@@ -364,7 +364,7 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         const err = await client.callToolExpectingError("licenses_list", {
           cloudComplianceBoundaries: "bogus" as unknown as "commercial",
         });
-        expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+        expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
       });
 
       it("appEdition=standard accepted (returns 0 in this dev space — no Standard-edition apps)", async () => {
@@ -380,7 +380,7 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
         const err = await client.callToolExpectingError("licenses_list", {
           appEdition: "Bogus" as unknown as "free",
         });
-        expect(err).toMatch(/invalid_enum_value|invalid enum value/i);
+        expect(err).toMatch(/invalid_enum_value|invalid enum value|invalid option/i);
       });
 
       it("showLifeTimeFreeLicenses=true vs false produces different counts", async () => {
@@ -578,12 +578,12 @@ describe.skipIf(!hasLiveCreds())("Block B: Licenses tools (live API)", () => {
 
     it("status requires exportId (Zod)", async () => {
       const err = await client.callToolExpectingError("licenses_export_async_status", {});
-      expect(err).toMatch(/required|invalid_type/i);
+      expect(err).toMatch(/required|invalid_type|invalid input: expected/i);
     });
 
     it("download requires exportId (Zod)", async () => {
       const err = await client.callToolExpectingError("licenses_export_async_download", {});
-      expect(err).toMatch(/required|invalid_type/i);
+      expect(err).toMatch(/required|invalid_type|invalid input: expected/i);
     });
   });
 });

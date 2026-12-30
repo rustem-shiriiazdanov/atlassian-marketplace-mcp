@@ -27,6 +27,7 @@ Full per-tool catalog: [`docs/TOOLS.md`](docs/TOOLS.md). Design notes: [`docs/AR
 ## Prerequisites
 
 - **Node.js ≥ 20** (uses native `fetch` and ES modules)
+  - Running the server needs only Node ≥ 20. **Running the tests / docs build needs Node ≥ 20.19 or ≥ 22.12** (the Vitest 4 toolchain — Vite 8 / Rolldown). On an older Node 20, `npm ci` silently skips Rolldown's native binding and `vitest` dies at startup with `Cannot find native binding` or `'node:util' does not provide an export named 'styleText'` — upgrade Node, then reinstall.
 - An **Atlassian account with vendor access** to your developer space
 - An **Atlassian API token** — create one at `id.atlassian.com` → **Security → API tokens**
 

@@ -6,9 +6,11 @@ This MCP has **two test tiers**. No mocks, no recorded fixtures — tests either
 |---|---|---|---|---|
 | **Unit** (`tests/unit/`) | Pure logic of this codebase: helpers, Zod schemas, URL builder, truncation envelope. No network, no Atlassian. | ❌ | <1s | `npm run test:unit` |
 | **Integration** (`tests/integration/`) | Per-tool exhaustive probing against the **live Atlassian API**: inputs, outputs, filter behavior, edge cases, validation, silent-ignore regression. | ✅ | minutes | `npm run test:integration` |
-| Smoke harness (`scripts/test-all.mjs`) | All 78 safe tools, 1 happy-path call each, end-to-end | ✅ | seconds | `npm run test:safe` |
+| Smoke harness (`scripts/test-all.mjs`) | All 78 safe tools, 1 happy-path call each, end-to-end (promotion write cycle only with `RUN_PROMO_WRITE=1` — it leaves a real promotion behind) | ✅ | seconds | `npm run test:safe` |
 
 `npm test` runs both tiers; integration self-skips when no `.env` is present.
+
+> **Node version for tests:** the test toolchain (Vitest 4 → Vite 8 / Rolldown) requires **Node ≥ 20.19 or ≥ 22.12**, stricter than the server's own `engines` (≥ 20). On an older Node 20 the runner fails at startup (`Cannot find native binding` / missing `styleText` export). Without upgrading the system Node you can run it as `npx -y node@22 node_modules/vitest/vitest.mjs run tests/unit` (after an `npm ci` done under a supported Node).
 
 **For a new MCP user:**
 ```bash
@@ -24,7 +26,7 @@ When Atlassian changes an endpoint's behavior (e.g. starts honoring a previously
 
 ### `apps_list` ✅
 
-**Schema:** 1 optional boolean (`includeFullPayload`). No required args. `additionalProperties: false` per JSON Schema, **but Zod's runtime is loose** — extra fields are silently stripped, not rejected.
+**Schema:** 1 optional boolean (`includeFullPayload`). No required args. (`additionalProperties: false` was advertised under zod 3; zod 4 no longer emits it) **Zod's runtime is loose** — extra fields are silently stripped, not rejected.
 
 **Default response (no args):**
 ```json
@@ -499,7 +501,7 @@ The audit also flags not-yet-deep-audited tools (app-version-listings, privacy-s
 
 #### `reviews_list`
 
-**CURSOR-paginated** (not offset/HAL). Response `{productId, reviews:[{id, content, stars, date, totalVotes, helpfulVotes, productHosting, isFlagged, authorName, transitionedToFiveStarRating}], cursor, count, averageStars}` — `count` = total reviews, `averageStars` = overall rating, `cursor` = next-page token. Verified: `limit` caps the page, `cursor` paginates to a disjoint page, **`offset` is ignored** (cursor-based). **`hosting` filter (cloud/server/datacenter) is real** — narrows by each row's `productHosting`, invalid value → 400 — even though the response advertises no query template; it was MISSING from the schema and has been added. `stars`/`rating`/`flagged` are NOT filters (ignored). Schema bug fixed: was `productId` + `PAGINATION_FILTERS` (offset/sortBy/order don't apply) → now `productId`/`hosting`/`limit`/`cursor`. Zero-review products return `{reviews:[], count:0}` gracefully. Reviews carry PII (author names, free-text). Tests: 8.
+**CURSOR-paginated** (not offset/HAL). ⚠️ **`stars` is on two scales (v0.3.4):** `transitionedToFiveStarRating: false` = legacy review rated 1–4; `true` = rated 1–5. `averageStars` and the rating sorts use `stars × 5/4` for legacy rows (reproduces `averageStars` exactly), so legacy 4 ties with new 5. Response `{productId, reviews:[{id, content, stars, date, totalVotes, helpfulVotes, productHosting, isFlagged, authorName, transitionedToFiveStarRating}], cursor, count, averageStars}` — `count` = total reviews, `averageStars` = overall rating, `cursor` = next-page token. Verified: `limit` caps the page, `cursor` paginates to a disjoint page, **`offset` is ignored** (cursor-based). **`hosting` filter (cloud/server/datacenter) is real** — narrows by each row's `productHosting`, invalid value → 400 — even though the response advertises no query template; it was MISSING from the schema and has been added. `stars`/`rating`/`flagged` are NOT filters (ignored). Schema bug fixed: was `productId` + `PAGINATION_FILTERS` (offset/sortBy/order don't apply) → now `productId`/`hosting`/`limit`/`cursor`. Zero-review products return `{reviews:[], count:0}` gracefully. Reviews carry PII (author names, free-text). Tests: 8.
 
 #### `review_get`
 
@@ -551,7 +553,7 @@ Old descriptions claimed all four "return links to CSV/JSON downloads"; all corr
 
 The spec audit's remaining actionable gaps were probed live + fixed (findings dropped 18→11; the 11 left are pure `id[path]` naming noise + v1 promotions):
 
-- **`privacy_security_get` — missing `state=live|draft`.** Response is `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) = published; `state=draft` = unpublished draft (404 if none). Added the enum. Tests: 5 (new file). The 3 privacy writes remain static-only.
+- **`privacy_security_get` — missing `state=live|draft`.** Response is `{commonCloud:{dataAccessAndStorage, logDetails, dataResidency, privacy, security, properties, hasRestAPIExtension, supportsConfigurableEgress}}`. `state=live` (default) = published; `state=draft` = unpublished draft (404 if none). Added the enum. ⚠️ **v0.3.4:** the raw API's no-`state` default is NOT live — it returns the draft whenever one exists (`properties.formStatus: "SAVED"`). The tool now always sends an explicit `state` (default `live`); regression-tested inside the draft lifecycle. Tests: 5 (new file). The 3 privacy writes remain static-only.
 - **`parent_software_list` / `_versions_list` — missing cursor pagination.** Both are cursor-paginated (`limit`+`cursor` from `links.next`); the list's default page returns all ~23 products. Added `PS_PAGE`.
 
   Group finished (5/5): `parent_software_get` → `{id, developerId:'Atlassian', name, hostingOptions:[{hosting}], extensibilityFrameworks, state, revision}`; `version_by_build` (path `/versions/build/{buildNumber}`) + `version_by_number` (path `/versions/number/{versionNumber}`) both return `{buildNumber, versionNumber, hosting, state, revision, createdAt}` and **resolve to the identical version record** (verified). All by-ID lookups; no query params on the 3 single-item reads. Unknown id/build/version → 404 (surfaced). Paths were already correct (matched spec's `/build/` `/number/` segments). No bugs. Tests: 9 total (new file).
@@ -579,7 +581,7 @@ Final sweep: every remaining group probed live (payload-level, not just status c
 
 - **Parent software hardening.** `version_by_build` build path segment now `encodeURIComponent`-escaped (raw interpolation would break on special chars). Pagination re-verified complete (23 products, 510+ Jira builds, no dups).
 
-- **Reversible write success-path verification (privacy-security).** Beyond the static write checks, the privacy-security **draft** round-trip was verified end-to-end against the live API: `draft_put` → `get(state=draft)` → `draft_delete`, guarded against clobbering an existing draft, non-public (never `publish`), account restored to baseline. This confirms the success paths of two DESTRUCTIVE tools reversibly. **As of v0.3.3 this lifecycle is a permanent test** ("draft lifecycle (reversible write E2E)" in `privacy-security.test.ts`, with an `afterAll` draft_delete safety net) — the suite's one executed write success-path. All other writes are not safely reversible and stay static-only, keeping the suite effectively non-mutating.
+- **Reversible write success-path verification (privacy-security).** Beyond the static write checks, the privacy-security **draft** round-trip was verified end-to-end against the live API: `draft_put` → `get(state=draft)` → `draft_delete`, guarded against clobbering an existing draft (as of v0.3.4 the test itself checks for a pre-existing draft and skips; before that the guard was manual), non-public (never `publish`), account restored to baseline. This confirms the success paths of two DESTRUCTIVE tools reversibly. **As of v0.3.3 this lifecycle is a permanent test** ("draft lifecycle (reversible write E2E)" in `privacy-security.test.ts`, with an `afterAll` draft_delete safety net) — the suite's one executed write success-path. All other writes are not safely reversible and stay static-only, keeping the suite effectively non-mutating.
 
 ## Block totals so far
 
